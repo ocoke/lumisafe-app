@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "230929741618",
+    "project_id": "lumisafe-app",
+    "storage_bucket": "lumisafe-app.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:230929741618:android:36c72701d0ee59cdb6c92b",
+        "android_client_info": {
+          "package_name": "app.lumisafe.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCw9ejHNl5seooD--32bV647OAVDU2dVWM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
