@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
+
+// Pages
 import 'pages/dashboard.dart';
 import 'pages/devices.dart';
 import 'pages/activities.dart';
 import 'pages/account.dart';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'pages/signin.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'dart:io' show Platform;
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +30,22 @@ class MyApp extends StatefulWidget {
   _MyAppState createState() => _MyAppState();
 }
 
+ThemeData _theme_builder() {
+  var baseTheme = ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+
+  );
+  // if android use Inter font
+  if (Platform.isAndroid) {
+    return baseTheme.copyWith(
+      textTheme: GoogleFonts.interTextTheme(baseTheme.textTheme),
+    );
+  } else {
+    return baseTheme;
+  }
+  // else use default font
+}
 class _MyAppState extends State<MyApp> {
   int currentPageIndex = 0;
   final PageController _pageController = PageController();
@@ -31,10 +53,18 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: ThemeData(useMaterial3: true),
+      theme: _theme_builder(),
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: [
+        const Locale('en', 'US'), // English
+      ],
       routes: {
         '/devices': (context) => const DeviceScreen(),
-        '/signin': (context) => const SigninScreen(),
         '/activities': (context) => const ActivityScreen(),
         '/account': (context) => const AccountScreen(),
         '/dashboard': (context) => const DashboardScreen(),

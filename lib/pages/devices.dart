@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class DeviceScreen extends StatefulWidget {
   const DeviceScreen({super.key});
@@ -110,18 +111,16 @@ class _DeviceScreenState extends State<DeviceScreen> {
           ),
         );
     }
-    return MaterialApp(
-      title: appTitle,
-      home: Scaffold(
+    return Scaffold(
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24.0),
             child: Title(
               color: Colors.black,
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.only(top: 32),
                 child: Text(
-                  'Devices',
+                  AppLocalizations.of(context)!.devices,
                   style:
                       TextStyle(fontSize: 45, letterSpacing: -1, height: 1.2),
                 ),
@@ -142,7 +141,6 @@ class _DeviceScreenState extends State<DeviceScreen> {
           },
           child: const Icon(Icons.add),
         ),
-      ),
-    );
+      );
   }
 }
