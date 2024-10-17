@@ -1,3 +1,4 @@
+import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
 
 // Pages
@@ -20,6 +21,9 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  FirebaseUIAuth.configureProviders([
+    GoogleProvider(clientId: "230929741618-bpl6hru413qk7ektj4qf1u2r29dl12ul.apps.googleusercontent.com"),
+  ]);
   runApp(const MyApp());
 }
 

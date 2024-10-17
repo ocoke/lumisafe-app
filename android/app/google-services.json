@@ -12,7 +12,20 @@
           "package_name": "app.lumisafe.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "230929741618-ijukkbdd839asabv7p2e4506jv16anbs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.lumisafe.app",
+            "certificate_hash": "05e056cb3df078df2d5510a16e3a407b525c84be"
+          }
+        },
+        {
+          "client_id": "230929741618-07edsmchndanp3vo9cerqs3frmhccda6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCw9ejHNl5seooD--32bV647OAVDU2dVWM"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "230929741618-07edsmchndanp3vo9cerqs3frmhccda6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "230929741618-bpl6hru413qk7ektj4qf1u2r29dl12ul.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.lumisafe.app"
+              }
+            }
+          ]
         }
       }
     }

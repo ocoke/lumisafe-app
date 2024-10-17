@@ -63,6 +63,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '230929741618',
     projectId: 'lumisafe-app',
     storageBucket: 'lumisafe-app.appspot.com',
+    androidClientId: '230929741618-ijukkbdd839asabv7p2e4506jv16anbs.apps.googleusercontent.com',
+    iosClientId: '230929741618-bpl6hru413qk7ektj4qf1u2r29dl12ul.apps.googleusercontent.com',
     iosBundleId: 'app.lumisafe.app',
   );
 
