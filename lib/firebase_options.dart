@@ -51,7 +51,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCw9ejHNl5seooD--32bV647OAVDU2dVWM',
-    appId: '1:230929741618:android:36c72701d0ee59cdb6c92b',
+    appId: '1:230929741618:android:eca45666bbf1db3eb6c92b',
     messagingSenderId: '230929741618',
     projectId: 'lumisafe-app',
     storageBucket: 'lumisafe-app.appspot.com',
