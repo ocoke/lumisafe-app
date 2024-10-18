@@ -1,5 +1,8 @@
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
+import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_project/pages/signin.dart';
 import 'account.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import '../firebase_options.dart';
@@ -38,7 +41,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           child: Text(
                             'Lumisafe',
                             style: TextStyle(
-                                fontSize: 45, letterSpacing: -1, height: 1.2),
+                                fontSize: 45, letterSpacing: -2, height: 1.2),
                           ),
                         ),
                       ),
@@ -88,20 +91,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                               // height:
                                               child: Padding(
                                                 padding:
-                                                const EdgeInsets.only(top: 12 ,left: 16, right: 16, bottom: 16),
-                                                child: SignInScreen(
-                                                  providers: [
-                                                    EmailAuthProvider(),
-                                                  ],
-                                                  actions: [
-                                                    AuthStateChangeAction<
-                                                        SignedIn>(
-                                                          (context, state) {
-                                                        Navigator.pop(context);
-                                                      },
-                                                    ),
-                                                  ],
-                                                ),
+                                                const EdgeInsets.only(top: 12 ,left: 4, right: 4, bottom: 16),
+                                                child: LumiSigninScreen(),
                                               ),
                                             )
                                           ],);

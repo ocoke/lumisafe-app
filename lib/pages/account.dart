@@ -1,6 +1,9 @@
+import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_project/pages/signin.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -125,11 +128,7 @@ class _AccountScreenState extends State<AccountScreen> {
       stream: FirebaseAuth.instance.userChanges(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return SignInScreen(
-            providers: [
-              EmailAuthProvider(),
-            ],
-          );
+          return LumiSigninScreen();
         } else {
           FirebaseAuth.instance.userChanges().listen((User? user) {
             if (user != null) {

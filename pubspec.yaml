@@ -46,6 +46,7 @@ dependencies:
   intl: any
   google_sign_in: ^6.2.1
   firebase_ui_oauth_google: ^1.4.0
+  flutter_dotenv: ^5.2.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -71,8 +72,10 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-assets:
-  - assets/fonts/
+  assets:
+    - assets/fonts/
+    - .env
+    - assets/logos/
 
 #fonts:
 #  - family: Inter

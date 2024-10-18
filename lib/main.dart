@@ -1,5 +1,7 @@
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_project/pages/signin.dart';
 
 // Pages
 import 'pages/dashboard.dart';
@@ -21,8 +23,9 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  await dotenv.load(fileName: ".env");
   FirebaseUIAuth.configureProviders([
-    GoogleProvider(clientId: "230929741618-bpl6hru413qk7ektj4qf1u2r29dl12ul.apps.googleusercontent.com"),
+    GoogleProvider(clientId: dotenv.env['GOOGLE_PROVIDER_CLIENT_ID']!),
   ]);
   runApp(const MyApp());
 }
@@ -125,21 +128,9 @@ class _MyAppState extends State<MyApp> {
                 },
                 children: <Widget>[
                   DashboardScreen(),
-                  SignInScreen(
-                    providers: [
-                      EmailAuthProvider(),
-                    ],
-                  ),
-                  SignInScreen(
-                    providers: [
-                      EmailAuthProvider(),
-                    ],
-                  ),
-                  SignInScreen(
-                    providers: [
-                      EmailAuthProvider(),
-                    ],
-                  ),
+                  LumiSigninScreen(),
+                  LumiSigninScreen(),
+                  LumiSigninScreen(),
                 ],
               );
             }
