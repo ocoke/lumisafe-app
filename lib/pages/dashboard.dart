@@ -55,11 +55,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               const ListTile(
-                                title: Text('Welcome to Lumisafe!'),
+                                title: Text('Welcome to Lumisafe!', style: TextStyle(letterSpacing: -0.5,)),
                                 subtitle: Padding(
                                     padding: EdgeInsets.only(top: 4),
                                     child: Text(
-                                        'Sign in to view your devices and activities.')),
+                                        'Sign in to view your devices and activities.', style: TextStyle(letterSpacing: -0.3,)) ),
                               ),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
@@ -99,7 +99,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         },
                                       );
                                     },
-                                    child: const Text('Sign in'),
+                                    child: const Text('Sign in', style: TextStyle(letterSpacing: 0,)),
                                   ),
                                   const SizedBox(width: 8),
                                 ],
@@ -126,7 +126,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           child: Text(
                             'Lumisafe',
                             style: TextStyle(
-                                fontSize: 45, letterSpacing: -1, height: 1.2),
+                                fontSize: 45, letterSpacing: -2, height: 1.2),
                           ),
                         ),
                       ),

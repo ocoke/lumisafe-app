@@ -167,7 +167,7 @@ class _AccountScreenState extends State<AccountScreen> {
                           child: Text(
                             'Account',
                             style: TextStyle(
-                                fontSize: 45, letterSpacing: -1, height: 1.2),
+                                fontSize: 45, letterSpacing: -2, height: 1.2),
                           ),
                         ),
                       ),
@@ -190,6 +190,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                   // User name
                                   style: TextStyle(
                                     fontSize: 24,
+                                    letterSpacing: -0.5,
                                     // fontWeight: FontWeight.,
                                   ),
                                 ),

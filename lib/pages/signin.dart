@@ -120,6 +120,7 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
                       style: OutlinedButton.styleFrom(
                         backgroundColor: Colors.blue[900],
                         textStyle: const TextStyle(color: Colors.white),
+                        side: const BorderSide(color: Colors.white, width: 0.0,),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,

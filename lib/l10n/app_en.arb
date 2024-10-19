@@ -6,5 +6,25 @@
   "devices": "Devices",
     "@devices": {
         "description": "The title of the devices page"
+    },
+  "confirmBtn": "Confirm",
+    "@confirm": {
+        "description": "The title of the confirm button"
+    },
+  "continueBtn": "Continue",
+    "@continue": {
+        "description": "The title of the continue button"
+    },
+  "cancelBtn": "Cancel",
+    "@cancel": {
+        "description": "The title of the cancel button"
+    },
+  "addADevice": "Add a device",
+    "@addADevice": {
+        "description": "The title of the adding device page"
+    },
+  "addDeviceDescription": "Enter the device pairing code to add a device.",
+    "@addDeviceDescription": {
+        "description": "The instruction of adding a device"
     }
 }
