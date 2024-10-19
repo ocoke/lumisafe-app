@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class LumiSigninScreen extends StatefulWidget {
   const LumiSigninScreen({super.key});
@@ -55,7 +56,7 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(top: 32),
                     child: Text(
-                      'Sign in to continue',
+                      AppLocalizations.of(context)!.signInContinue,
                       style: const TextStyle(
                           fontSize: 36, letterSpacing: -2, height: 1.2),
                     ),
@@ -130,8 +131,8 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
                             color: Colors.white,
                           ),
                           const Padding(padding: EdgeInsets.only(left: 8)),
-                          const Text('Continue with Email',
-                              style: TextStyle(color: Colors.white)),
+                          Text(AppLocalizations.of(context)!.continueWithEmail,
+                              style: const TextStyle(color: Colors.white)),
                         ],
                       ),
                     ),
@@ -148,7 +149,7 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
                             height: 20,
                           ),
                           const Padding(padding: EdgeInsets.only(left: 8)),
-                          const Text('Continue with Google'),
+                          Text(AppLocalizations.of(context)!.continueWithGoogle),
                         ],
                       ),
                     ),
@@ -166,7 +167,7 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
                             height: 18,
                           ),
                           const Padding(padding: EdgeInsets.only(left: 8)),
-                          const Text('Continue with Apple'),
+                          Text(AppLocalizations.of(context)!.continueWithApple),
                         ],
                       ),
                     ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ActivityScreen extends StatefulWidget {
   const ActivityScreen({super.key});
@@ -17,11 +18,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
           padding: const EdgeInsets.all(24.0),
           child: Title(
             color: Colors.black,
-            child: const Padding(
-              padding: EdgeInsets.only(top: 32),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 32),
               child: Text(
-                'Activities',
-                style: TextStyle(fontSize: 45, letterSpacing: -2, height: 1.2),
+                AppLocalizations.of(context)!.activities,
+                style: const TextStyle(fontSize: 45, letterSpacing: -2, height: 1.2),
               ),
             ),
           ),

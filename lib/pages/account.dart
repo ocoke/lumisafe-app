@@ -4,7 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_project/pages/signin.dart';
-
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
 
@@ -47,15 +47,15 @@ class _AccountScreenState extends State<AccountScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-                const Text(
-                  'Please verify your email address',
-                  style: TextStyle(
+                Text(
+                  AppLocalizations.of(context)!.verifyEmail,
+                  style: const TextStyle(
                     fontSize: 24,
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'We have sent you an email with a link to verify your email address. Please click the link in the email to verify your email address.',
+                Text(
+                  AppLocalizations.of(context)!.verifyEmailDescription,
                   style: TextStyle(
                     fontSize: 16,
                   ),
@@ -78,9 +78,9 @@ class _AccountScreenState extends State<AccountScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                  'The email verification link was unable to send. (${error.toString()})'),
+                                  '${AppLocalizations.of(context)!.emailResentError} (${error.toString()})'),
                               action: SnackBarAction(
-                                label: 'Dismiss',
+                                label: AppLocalizations.of(context)!.dismiss,
                                 onPressed: () {
                                   // Code to execute.
                                 },
@@ -92,10 +92,10 @@ class _AccountScreenState extends State<AccountScreen> {
                         if (_sendingEmailError == false) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: const Text(
-                                  'The email verification link was resent.'),
+                              content: Text(
+                                  AppLocalizations.of(context)!.emailResent),
                               action: SnackBarAction(
-                                label: 'Dismiss',
+                                label: AppLocalizations.of(context)!.dismiss,
                                 onPressed: () {
                                   // Code to execute.
                                 },
@@ -104,7 +104,7 @@ class _AccountScreenState extends State<AccountScreen> {
                           );
                         }
                       },
-                      child: const Text('Resend Email'),
+                      child: Text(AppLocalizations.of(context)!.resendEmail),
                     ),
                     const SizedBox(width: 8),
                     FilledButton(
@@ -113,7 +113,7 @@ class _AccountScreenState extends State<AccountScreen> {
                           await FirebaseAuth.instance.currentUser?.reload();
                           Navigator.pop(context);
                         },
-                        child: const Text('Refresh')),
+                        child: Text(AppLocalizations.of(context)!.refresh)),
                   ],
                 ),
                 const SizedBox(height: 20),
@@ -128,7 +128,7 @@ class _AccountScreenState extends State<AccountScreen> {
       stream: FirebaseAuth.instance.userChanges(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return LumiSigninScreen();
+          return const LumiSigninScreen();
         } else {
           FirebaseAuth.instance.userChanges().listen((User? user) {
             if (user != null) {
@@ -162,11 +162,11 @@ class _AccountScreenState extends State<AccountScreen> {
                     children: <Widget>[
                       Title(
                         color: Colors.black,
-                        child: const Padding(
-                          padding: EdgeInsets.only(top: 32, bottom: 16),
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 32, bottom: 16),
                           child: Text(
-                            'Account',
-                            style: TextStyle(
+                            AppLocalizations.of(context)!.account,
+                            style: const TextStyle(
                                 fontSize: 45, letterSpacing: -2, height: 1.2),
                           ),
                         ),
@@ -188,7 +188,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                 Text(
                                   '${snapshot.data!.displayName}',
                                   // User name
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 24,
                                     letterSpacing: -0.5,
                                     // fontWeight: FontWeight.,
@@ -213,7 +213,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                     }
                                   },
                                   child: Text(
-                                    '${snapshot.data!.email} ${snapshot.data!.emailVerified ? '' : '(not verified)'}',
+                                    '${snapshot.data!.email} ${snapshot.data!.emailVerified ? '' : '(${AppLocalizations.of(context)!.notVerified})'}',
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: snapshot.data!.emailVerified

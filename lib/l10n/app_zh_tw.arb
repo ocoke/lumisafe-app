@@ -1,0 +1,12 @@
+{
+  "helloWorld": "Hello World!",
+  "devices": "Devices",
+  "activities": "Activities",
+  "account": "Account",
+  "home": "Home",
+  "confirmBtn": "Confirm",
+  "continueBtn": "Continue",
+  "cancelBtn": "Cancel",
+  "addADevice": "Add a device",
+  "addDeviceDescription": "Enter the device pairing code to add a device."
+}

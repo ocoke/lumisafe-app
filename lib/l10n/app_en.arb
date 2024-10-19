@@ -5,7 +5,19 @@
   },
   "devices": "Devices",
     "@devices": {
-        "description": "The title of the devices page"
+        "description": "The title of the devices page / label of the navigation bar"
+    },
+  "activities": "Activities",
+    "@activities": {
+        "description": "The title of the activities page / label of the navigation bar"
+    },
+  "account": "Account",
+    "@account": {
+        "description": "The title of the account page / label of the navigation bar"
+    },
+  "home": "Home",
+    "@home": {
+        "description": "The title of the home page / label of the navigation bar"
     },
   "confirmBtn": "Confirm",
     "@confirm": {
@@ -26,5 +38,54 @@
   "addDeviceDescription": "Enter the device pairing code to add a device.",
     "@addDeviceDescription": {
         "description": "The instruction of adding a device"
+    },
+  "notVerified": "not verified",
+    "@notVerified": {
+        "description": "The status of the account, indicating that the account is not verified"
+    },
+  "refresh": "Refresh",
+    "@refresh": {
+        "description": "The title of the refresh button"
+    },
+  "dismiss": "Dismiss",
+    "@dismiss": {
+        "description": "The title of the dismiss button"
+    },
+  "resendEmail": "Resend Email",
+    "@resendEmail": {
+        "description": "The title of the resend email button"
+    },
+  "emailResent": "The email verification link was resent.",
+    "@emailResent": {
+        "description": "The message indicating that the email verification link was resent"
+    },
+  "emailResentError": "The email verification link was unable to send.",
+    "@emailResentError": {
+        "description": "The message indicating that the email verification link was unable to send"
+    },
+  "verifyEmail": "Please verify your email address",
+    "@verifyEmail": {
+        "description": "The message indicating that the user should verify the email address"
+    },
+  "verifyEmailDescription": "We have sent you an email with a link to verify your email address. Please click the link in the email to verify your email address.",
+    "@verifyEmailDescription": {
+        "description": "The instruction of verifying the email address"
+    },
+  "signInContinue": "Sign in to continue",
+    "@signInContinue": {
+        "description": "The message indicating that the user should sign in to continue"
+    },
+  "continueWithEmail": "Continue with Email",
+    "@continueWithEmail": {
+        "description": "The title of the continue with email button"
+    },
+  "continueWithGoogle": "Continue with Google",
+    "@continueWithGoogle": {
+        "description": "The title of the continue with Google button"
+    },
+  "continueWithApple": "Continue with Apple",
+    "@continueWithApple": {
+        "description": "The title of the continue with Apple button"
     }
+
 }

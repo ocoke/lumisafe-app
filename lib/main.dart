@@ -1,3 +1,4 @@
+import 'package:firebase_ui_localizations/firebase_ui_localizations.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -54,11 +55,10 @@ ThemeData _theme_builder() {
   // else use default font
 }
 class _MyAppState extends State<MyApp> {
-  int currentPageIndex = 0;
-  final PageController _pageController = PageController();
 
   @override
   Widget build(BuildContext context) {
+    print(AppLocalizations.of(context));
     return MaterialApp(
       theme: _theme_builder(),
       localizationsDelegates: [
@@ -66,9 +66,13 @@ class _MyAppState extends State<MyApp> {
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
+        FirebaseUILocalizations.delegate,
       ],
-      supportedLocales: [
-        const Locale('en', 'US'), // English
+      supportedLocales: const [
+        Locale('en', 'US'), // English (US)
+        Locale('es', 'ES'), // Spanish (Spain)
+        Locale('zh', 'CN'),
+        Locale('zh', 'TW'),
       ],
       routes: {
         '/devices': (context) => const DeviceScreen(),
@@ -76,66 +80,69 @@ class _MyAppState extends State<MyApp> {
         '/account': (context) => const AccountScreen(),
         '/dashboard': (context) => const DashboardScreen(),
       },
-      home: Scaffold(
-        bottomNavigationBar: NavigationBar(
-          // indicatorColor: Colors.amber,
-          selectedIndex: currentPageIndex,
-          onDestinationSelected: (int index) {
-            setState(() {
-              currentPageIndex = index;
-            });
-            // Use PageController to animate the transition
-            _pageController.animateToPage(index,
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.ease);
-          },
-          destinations: const <Widget>[
-            NavigationDestination(
-              selectedIcon: Icon(Icons.home),
-              icon: Icon(Icons.home_outlined),
-              label: 'Home',
-            ),
-            NavigationDestination(
-              selectedIcon: Icon(Icons.device_hub),
-              icon: Icon(Icons.device_hub_outlined),
-              label: 'Devices',
-            ),
-            NavigationDestination(
-              selectedIcon: Icon(Icons.notifications),
-              icon: Icon(Icons.notifications_outlined),
-              label: 'Activities',
-            ),
-            NavigationDestination(
-              selectedIcon: Icon(Icons.account_circle),
-              icon: Icon(Icons.account_circle_outlined),
-              label: 'Account',
-            ),
-          ],
-        ),
-        // Using PageView for managing page transitions
-        body: StreamBuilder<User?>(
-          stream: FirebaseAuth.instance.authStateChanges(),
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              // redirect to the sign in page
+      home: const HomePg(),
+    );
+  }
+}
 
-              return PageView(
-                controller: _pageController,
-                onPageChanged: (index) {
-                  setState(() {
-                    currentPageIndex = index;
-                  });
-                },
-                children: <Widget>[
-                  DashboardScreen(),
-                  LumiSigninScreen(),
-                  LumiSigninScreen(),
-                  LumiSigninScreen(),
-                ],
-              );
-            }
+class HomePg extends StatefulWidget {
+  const HomePg({super.key});
+
+  @override
+  _HomePgState createState() => _HomePgState();
+}
+class _HomePgState extends State<HomePg> {
+  int currentPageIndex = 0;
+  final PageController pageController = PageController();
+  @override
+  Widget build(BuildContext context) {
+
+
+    return Scaffold(
+      bottomNavigationBar: NavigationBar(
+        // indicatorColor: Colors.amber,
+        selectedIndex: currentPageIndex,
+        onDestinationSelected: (int index) {
+          setState(() {
+            currentPageIndex = index;
+          });
+          // Use PageController to animate the transition
+          pageController.animateToPage(index,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.ease);
+        },
+        destinations: <Widget>[
+          NavigationDestination(
+            selectedIcon: const Icon(Icons.home),
+            icon: const Icon(Icons.home_outlined),
+            label: AppLocalizations.of(context)!.home,
+          ),
+          NavigationDestination(
+            selectedIcon: Icon(Icons.device_hub),
+            icon: const Icon(Icons.device_hub_outlined),
+            label: AppLocalizations.of(context)!.devices,
+          ),
+          NavigationDestination(
+            selectedIcon: const Icon(Icons.notifications),
+            icon: const Icon(Icons.notifications_outlined),
+            label: AppLocalizations.of(context)!.activities,
+          ),
+          NavigationDestination(
+            selectedIcon: const Icon(Icons.account_circle),
+            icon: const Icon(Icons.account_circle_outlined),
+            label: AppLocalizations.of(context)!.account,
+          ),
+        ],
+      ),
+      // Using PageView for managing page transitions
+      body: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            // redirect to the sign in page
+
             return PageView(
-              controller: _pageController,
+              controller: pageController,
               onPageChanged: (index) {
                 setState(() {
                   currentPageIndex = index;
@@ -143,27 +150,28 @@ class _MyAppState extends State<MyApp> {
               },
               children: const <Widget>[
                 DashboardScreen(),
-                DeviceScreen(),
-                ActivityScreen(),
-                AccountScreen(),
+                LumiSigninScreen(),
+                LumiSigninScreen(),
+                LumiSigninScreen(),
               ],
             );
-          },
-        ),
+          }
+          return PageView(
+            controller: pageController,
+            onPageChanged: (index) {
+              setState(() {
+                currentPageIndex = index;
+              });
+            },
+            children: const <Widget>[
+              DashboardScreen(),
+              DeviceScreen(),
+              ActivityScreen(),
+              AccountScreen(),
+            ],
+          );
+        },
       ),
     );
   }
 }
-
-// Define a custom route with fade transition
-// Route createRoute(Widget page) {
-//   return PageRouteBuilder(
-//     pageBuilder: (context, animation, secondaryAnimation) => page,
-//     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-//       return FadeTransition(
-//         opacity: animation,
-//         child: child,
-//       );
-//     },
-//   );
-// }
