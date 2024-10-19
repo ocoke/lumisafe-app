@@ -47,23 +47,31 @@ class _OTPInputState extends State<OTPInput> {
     super.dispose();
   }
 
-  void _moveFocus(BuildContext context, int index) {
-    if (index < 7) {
-      FocusScope.of(context).requestFocus(_focusNodes[index + 1]);
+  void _moveFocus(BuildContext context, int index, int direction) {
+    if (direction == 1) {
+      if (index < 7) {
+        FocusScope.of(context).requestFocus(_focusNodes[index + 1]);
+      } else {
+        FocusScope.of(context).unfocus(); // Last digit, unfocus
+      }
     } else {
-      FocusScope.of(context).unfocus(); // Last digit, unfocus
+      if (index > 0) {
+        FocusScope.of(context).requestFocus(_focusNodes[index - 1]);
+      } else {
+        FocusScope.of(context).unfocus(); // Last digit, unfocus
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(0),
+      padding: const EdgeInsets.symmetric(vertical: 0.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           for (int i = 0; i < 4; i++) // First 4 digits
-            _buildOtpInput(i),
+            Expanded(child: _buildOtpInput(i)),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 8.0),
             child: Text(
@@ -72,7 +80,7 @@ class _OTPInputState extends State<OTPInput> {
             ), // Hyphen in the middle
           ),
           for (int i = 4; i < 8; i++) // Last 4 digits
-            _buildOtpInput(i),
+            Expanded(child: _buildOtpInput(i)),
         ],
       ),
     );
@@ -93,7 +101,7 @@ class _OTPInputState extends State<OTPInput> {
               border: OutlineInputBorder(),
               counterText: "", // Hide the character counter
             ),
-            keyboardType: TextInputType.text,
+            keyboardType: TextInputType.visiblePassword,
             inputFormatters: [
               UpperCaseTextFormatter(),
               FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
@@ -104,7 +112,9 @@ class _OTPInputState extends State<OTPInput> {
             },
             onChanged: (value) {
               if (value.isNotEmpty) {
-                _moveFocus(context, index);
+                _moveFocus(context, index, 1);
+              } else {
+                _moveFocus(context, index, -1);
               }
             },
           ),
@@ -128,6 +138,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
   void _getInputValue() {
     // Access the OTPInput state using the GlobalKey
     String otpCode = otpKey.currentState!.getOtpCode();
+    if (otpCode.length != 8) {
+      print('Invalid OTP Code');
+      return;
+    }
     print('Entered OTP Code: $otpCode');
   }
 
@@ -148,9 +162,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
         ),
       ),
 
-      // height 350
-      height: 350,
-      child: Padding(
+      // height 320 + keyboard
+      height: 320 + MediaQuery.of(context).viewInsets.bottom,
+      child: 
+      Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
@@ -175,7 +190,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            buildInputCode(),
+            Expanded(child: buildInputCode(),),
             const SizedBox(height: 24),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -197,6 +212,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                 ),
               ],
             ),
+            SizedBox(height: 20 + MediaQuery.of(context).viewInsets.bottom),
           ],
         ),
       ),
