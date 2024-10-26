@@ -257,82 +257,19 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
         return;
       }
 
-      // update the user, bind the user to the device
-      final userRef = db.collection('users').doc(user.uid);
-      final userDoc = await userRef.get();
-      if (!userDoc.exists) {
-        print('User not found');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "User not found. Please try again.";
-        });
-        return;
-      }
 
-      final userData = userDoc.data();
-      if (userData == null) {
-        print('User data not found');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "User data not found. Please try again.";
-        });
-        return;
-      }
-
-      if (userData['devices'] == null) {
-        userData['devices'] = [];
-      }
-      userData['devices'].add(otpData.deviceId);
-
-      try {
-        await userRef.set(userData, SetOptions(merge: true));
-      } on FirebaseException catch (e) {
-        print('Failed to add device: $e');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "Failed to add device. Please try again.";
-        });
-        return;
-      }
-
-      // bind the device owner to the user
-
-      final deviceRef = db.collection('devices').doc(otpData.deviceId);
-      final deviceDoc = await deviceRef.get();
-      if (!deviceDoc.exists) {
-        print('Device not found');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "Device not found. Please try again.";
-        });
-        return;
-      }
-
-      final deviceData = deviceDoc.data();
-
-      if (deviceData == null) {
-        print('Device data not found');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "Device data not found. Please try again.";
-        });
-        return;
-      }
-
-      if (deviceData['owner'] == null) {
-        deviceData['owner'] = user.uid;
-      }
-
-      try {
-        await deviceRef.set(deviceData, SetOptions(merge: true));
-      } on FirebaseException catch (e) {
-        print('Failed to add device: $e');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "Failed to add device. Please try again.";
-        });
-        return;
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              'Device added successfully! Please continue on the device to finish the setup.'),
+          action: SnackBarAction(
+            label: AppLocalizations.of(context)!.dismiss,
+            onPressed: () {
+              // Code to execute.
+            },
+          ),
+        ),
+      );
 
       // finish adding the device
 
@@ -442,6 +379,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
   void initState() {
     super.initState();
   }
+
 
 
 
