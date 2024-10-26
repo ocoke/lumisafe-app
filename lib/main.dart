@@ -1,3 +1,4 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_ui_localizations/firebase_ui_localizations.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,26 @@ void main() async {
   FirebaseUIAuth.configureProviders([
     GoogleProvider(clientId: dotenv.env['GOOGLE_PROVIDER_CLIENT_ID']!),
   ]);
+
+
+
+  final notificationSettings =
+      await FirebaseMessaging.instance.requestPermission(provisional: true);
+  final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+  if (apnsToken != null) {}
+  final fcmToken = await FirebaseMessaging.instance.getToken();
+  if (fcmToken != null) {
+    print('FCM Token: $fcmToken');
+  }
+  FirebaseMessaging.instance.onTokenRefresh.listen((fcmToken) {
+    // TODO: If necessary send token to application server.
+    print('FCM Token: $fcmToken');
+    // Note: This callback is fired at each app startup and whenever a new
+    // token is generated.
+  }).onError((err) {
+    // Error getting token.
+  });
+
   runApp(const MyApp());
 }
 
@@ -42,7 +63,6 @@ ThemeData _theme_builder() {
   var baseTheme = ThemeData(
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-
   );
   // if android use Inter font
   if (Platform.isAndroid) {
@@ -54,8 +74,8 @@ ThemeData _theme_builder() {
   }
   // else use default font
 }
-class _MyAppState extends State<MyApp> {
 
+class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     print(AppLocalizations.of(context));
@@ -91,13 +111,13 @@ class HomePg extends StatefulWidget {
   @override
   _HomePgState createState() => _HomePgState();
 }
+
 class _HomePgState extends State<HomePg> {
   int currentPageIndex = 0;
   final PageController pageController = PageController();
+
   @override
   Widget build(BuildContext context) {
-
-
     return Scaffold(
       bottomNavigationBar: NavigationBar(
         // indicatorColor: Colors.amber,
@@ -108,8 +128,7 @@ class _HomePgState extends State<HomePg> {
           });
           // Use PageController to animate the transition
           pageController.animateToPage(index,
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.ease);
+              duration: const Duration(milliseconds: 300), curve: Curves.ease);
         },
         destinations: <Widget>[
           NavigationDestination(
