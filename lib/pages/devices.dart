@@ -1,7 +1,11 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../types.dart';
 
 class DeviceScreen extends StatefulWidget {
   const DeviceScreen({super.key});
@@ -20,7 +24,6 @@ class UpperCaseTextFormatter extends TextInputFormatter {
     );
   }
 }
-
 
 // Function to get the input value when the button is pressed
 
@@ -97,15 +100,22 @@ class _OTPInputState extends State<OTPInput> {
             focusNode: _focusNodes[index],
             maxLength: 1,
             textAlign: TextAlign.center,
+            textAlignVertical: TextAlignVertical.center,
             decoration: const InputDecoration(
               border: OutlineInputBorder(),
               counterText: "", // Hide the character counter
+              contentPadding: EdgeInsets.only(
+                bottom: 56 / 2 + 2,  // HERE THE IMPORTANT PART
+              )
             ),
             keyboardType: TextInputType.visiblePassword,
             inputFormatters: [
               UpperCaseTextFormatter(),
               FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
             ],
+            style: GoogleFonts.cousine(
+              fontSize: 20,
+            ),
             contextMenuBuilder:
                 (BuildContext context, EditableTextState editableTextState) {
               return Container(); // Returning an empty container disables the context menu
@@ -119,8 +129,8 @@ class _OTPInputState extends State<OTPInput> {
             },
           ),
         ));
-
   }
+
   String getOtpCode() {
     String otpCode = '';
     for (var controller in _controllers) {
@@ -130,27 +140,214 @@ class _OTPInputState extends State<OTPInput> {
   }
 }
 
-class _DeviceScreenState extends State<DeviceScreen> {
-  final GlobalKey<_OTPInputState> otpKey = GlobalKey<_OTPInputState>();
-  Widget buildInputCode() {
-    return OTPInput(key: otpKey);
-  }
-  void _getInputValue() {
-    // Access the OTPInput state using the GlobalKey
-    String otpCode = otpKey.currentState!.getOtpCode();
-    if (otpCode.length != 8) {
-      print('Invalid OTP Code');
-      return;
-    }
-    print('Entered OTP Code: $otpCode');
-  }
+class addDeviceButtonSheet extends StatefulWidget {
+  const addDeviceButtonSheet({super.key});
 
+  @override
+  State<addDeviceButtonSheet> createState() => _addDeviceButtonSheetState();
+}
+
+class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
   @override
   void initState() {
     super.initState();
   }
 
-  Widget addDeviceSheetBuilder(BuildContext context) {
+  final GlobalKey<_OTPInputState> otpKey = GlobalKey<_OTPInputState>();
+  final db = FirebaseFirestore.instance;
+  Widget buildInputCode() {
+    return OTPInput(key: otpKey);
+  }
+
+  _getInputValue() {
+    // Access the OTPInput state using the GlobalKey
+    String otpCode = otpKey.currentState!.getOtpCode();
+    if (otpCode.length != 8) {
+      print('Invalid OTP Code');
+      return null;
+    }
+    return otpCode;
+  }
+
+  bool continueButtonActive = true;
+  String errorInfo = "";
+
+  @override
+  Widget build(BuildContext context) {
+
+    addDeviceHandler() async {
+      // Get the input value
+      String? otpCode = _getInputValue();
+      if (otpCode == null || otpCode.length != 8) {
+        return;
+      }
+      // Add the device to the database
+
+      print(continueButtonActive);
+      setState(() {
+        continueButtonActive = false;
+      });
+
+      otpCode = otpCode.substring(0, 4) + '-' + otpCode.substring(4);
+
+      final otpRef = db.collection('otp').doc(otpCode).withConverter(
+        fromFirestore: OTPData.fromFirestore,
+        toFirestore: (OTPData data, _) => data.toFirestore(),
+      );
+      final otpDoc = await otpRef.get();
+
+      if (!otpDoc.exists) {
+        print('Invalid OTP Code');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "Invalid code. Please check and try again.";
+        });
+        return;
+      }
+
+      final FirebaseAuth auth = FirebaseAuth.instance;
+      final user = auth.currentUser;
+      if (user == null) {
+        errorInfo = "The user is not signed in.";
+        return;
+      }
+
+      // get current time
+      final currentTime = DateTime.now();
+      final otpData = otpDoc.data();
+
+      if (otpData == null) {
+        print('Invalid OTP Code');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "Invalid code. Please check and try again.";
+        });
+        return;
+      }
+
+      if (otpData.expired_at != null && currentTime.isAfter(otpData.expired_at.toDate())) {
+        print('OTP Code expired');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "The code has expired. Please try again.";
+        });
+        return;
+      }
+      if (otpData.verified) {
+        print('OTP Code already verified');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "The code has already been verified.";
+        });
+        return;
+      }
+
+      otpData.userId = user.uid;
+      otpData.verified = true;
+
+      // mark the otp code as verified
+      try {
+        await otpRef.set(otpData, SetOptions(merge: true));
+      } on FirebaseException catch (e) {
+        print('Failed to add device: $e');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "Failed to add device. Please try again.";
+        });
+        return;
+      }
+
+      // update the user, bind the user to the device
+      final userRef = db.collection('users').doc(user.uid);
+      final userDoc = await userRef.get();
+      if (!userDoc.exists) {
+        print('User not found');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "User not found. Please try again.";
+        });
+        return;
+      }
+
+      final userData = userDoc.data();
+      if (userData == null) {
+        print('User data not found');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "User data not found. Please try again.";
+        });
+        return;
+      }
+
+      if (userData['devices'] == null) {
+        userData['devices'] = [];
+      }
+      userData['devices'].add(otpData.deviceId);
+
+      try {
+        await userRef.set(userData, SetOptions(merge: true));
+      } on FirebaseException catch (e) {
+        print('Failed to add device: $e');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "Failed to add device. Please try again.";
+        });
+        return;
+      }
+
+      // bind the device owner to the user
+
+      final deviceRef = db.collection('devices').doc(otpData.deviceId);
+      final deviceDoc = await deviceRef.get();
+      if (!deviceDoc.exists) {
+        print('Device not found');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "Device not found. Please try again.";
+        });
+        return;
+      }
+
+      final deviceData = deviceDoc.data();
+
+      if (deviceData == null) {
+        print('Device data not found');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "Device data not found. Please try again.";
+        });
+        return;
+      }
+
+      if (deviceData['owner'] == null) {
+        deviceData['owner'] = user.uid;
+      }
+
+      try {
+        await deviceRef.set(deviceData, SetOptions(merge: true));
+      } on FirebaseException catch (e) {
+        print('Failed to add device: $e');
+        setState(() {
+          continueButtonActive = true;
+          errorInfo = "Failed to add device. Please try again.";
+        });
+        return;
+      }
+
+      // finish adding the device
+
+      setState(() {
+        continueButtonActive = true;
+        errorInfo = "";
+      });
+
+      // Close the bottom sheet
+      Navigator.pop(context);
+    }
+
+    bool getContinueButtonState() {
+      return continueButtonActive;
+    }
 
     return Container(
       width: double.infinity,
@@ -164,8 +361,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
       // height 320 + keyboard
       height: 320 + MediaQuery.of(context).viewInsets.bottom,
-      child: 
-      Padding(
+      child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
@@ -190,8 +386,18 @@ class _DeviceScreenState extends State<DeviceScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            Expanded(child: buildInputCode(),),
-            const SizedBox(height: 24),
+            Expanded(
+              child: buildInputCode(),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              errorInfo,
+              style: TextStyle(
+                color: Colors.red,
+                fontSize: 14,
+              ),
+            ),
+            const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               // padding: EdgeInsets.only(top: 16),
@@ -204,11 +410,21 @@ class _DeviceScreenState extends State<DeviceScreen> {
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
-                  onPressed: () {
-                    // Navigator.pop(context);
-                    _getInputValue();
-                  },
-                  child: Text(AppLocalizations.of(context)!.continueBtn),
+                  onPressed: getContinueButtonState() ? addDeviceHandler : null,
+                  child: (getContinueButtonState()
+                      ? Text(AppLocalizations.of(context)!.continueBtn)
+                      : Padding(
+                    padding: EdgeInsets.all(8),
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      padding: const EdgeInsets.all(2.0),
+                      child: const CircularProgressIndicator(
+                        strokeWidth: 3,
+                      ),
+                    ),
+                  )),
+                  // Text(AppLocalizations.of(context)!.continueBtn),
                 ),
               ],
             ),
@@ -218,6 +434,16 @@ class _DeviceScreenState extends State<DeviceScreen> {
       ),
     );
   }
+}
+
+class _DeviceScreenState extends State<DeviceScreen> {
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -245,7 +471,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
             // isScrollControlled: true,
             useSafeArea: true,
             context: context,
-            builder: addDeviceSheetBuilder,
+            builder: (BuildContext context) {
+              return addDeviceButtonSheet();
+            },
             isScrollControlled: true,
           );
         },
