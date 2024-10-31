@@ -36,10 +36,6 @@ void main() async {
       await FirebaseMessaging.instance.requestPermission(provisional: true);
   final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
   if (apnsToken != null) {}
-  final fcmToken = await FirebaseMessaging.instance.getToken();
-  if (fcmToken != null) {
-    print('FCM Token: $fcmToken');
-  }
   FirebaseMessaging.instance.onTokenRefresh.listen((fcmToken) {
     // TODO: If necessary send token to application server.
     print('FCM Token: $fcmToken');
