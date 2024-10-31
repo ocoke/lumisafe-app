@@ -11,7 +11,6 @@ class ActivityScreen extends StatefulWidget {
 class _ActivityScreenState extends State<ActivityScreen> {
   @override
   Widget build(BuildContext context) {
-    const String appTitle = 'Lumisafe';
     return Scaffold(
       body: SafeArea(
         child: Padding(

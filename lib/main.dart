@@ -133,7 +133,7 @@ class _HomePgState extends State<HomePg> {
             label: AppLocalizations.of(context)!.home,
           ),
           NavigationDestination(
-            selectedIcon: Icon(Icons.device_hub),
+            selectedIcon: const Icon(Icons.device_hub),
             icon: const Icon(Icons.device_hub_outlined),
             label: AppLocalizations.of(context)!.devices,
           ),

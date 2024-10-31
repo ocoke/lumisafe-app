@@ -1,11 +1,6 @@
-import 'package:firebase_ui_auth/firebase_ui_auth.dart';
-import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_project/pages/signin.dart';
-import 'account.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
-import '../firebase_options.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -17,7 +12,6 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
-    const String appTitle = 'Lumisafe';
     // get the user's display name
     // if user is not signed in, display the introduction
     // if user is signed in, display the dashboard
@@ -55,11 +49,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               const ListTile(
-                                title: Text('Welcome to Lumisafe!', style: TextStyle(letterSpacing: -0.5,)),
+                                title: Text('Welcome to Lumisafe!',
+                                    style: TextStyle(
+                                      letterSpacing: -0.5,
+                                    )),
                                 subtitle: Padding(
                                     padding: EdgeInsets.only(top: 4),
                                     child: Text(
-                                        'Sign in to view your devices and activities.', style: TextStyle(letterSpacing: -0.3,)) ),
+                                        'Sign in to view your devices and activities.',
+                                        style: TextStyle(
+                                          letterSpacing: -0.3,
+                                        ))),
                               ),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
@@ -73,33 +73,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         context: context,
                                         isScrollControlled: true,
                                         builder: (BuildContext context) {
-                                          return Wrap(children: [
-                                            Container(
-                                              height: 600,
-                                              width: double.infinity,
-                                              decoration: BoxDecoration(
-                                                color: Theme.of(context)
-                                                    .canvasColor,
-                                                borderRadius:
-                                                const BorderRadius.only(
-                                                  topLeft: Radius.circular(16),
-                                                  topRight: Radius.circular(16),
+                                          return Wrap(
+                                            children: [
+                                              Container(
+                                                height: 600,
+                                                width: double.infinity,
+                                                decoration: BoxDecoration(
+                                                  color: Theme.of(context)
+                                                      .canvasColor,
+                                                  borderRadius:
+                                                      const BorderRadius.only(
+                                                    topLeft:
+                                                        Radius.circular(16),
+                                                    topRight:
+                                                        Radius.circular(16),
+                                                  ),
                                                 ),
-                                              ),
 
-                                              // full height
-                                              // height:
-                                              child: Padding(
-                                                padding:
-                                                const EdgeInsets.only(top: 12 ,left: 4, right: 4, bottom: 16),
-                                                child: LumiSigninScreen(),
-                                              ),
-                                            )
-                                          ],);
+                                                // full height
+                                                // height:
+                                                child: const Padding(
+                                                  padding: EdgeInsets.only(
+                                                      top: 12,
+                                                      left: 4,
+                                                      right: 4,
+                                                      bottom: 16),
+                                                  child: LumiSigninScreen(),
+                                                ),
+                                              )
+                                            ],
+                                          );
                                         },
                                       );
                                     },
-                                    child: const Text('Sign in', style: TextStyle(letterSpacing: 0,)),
+                                    child: const Text('Sign in',
+                                        style: TextStyle(
+                                          letterSpacing: 0,
+                                        )),
                                   ),
                                   const SizedBox(width: 8),
                                 ],

@@ -1,8 +1,6 @@
-import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
@@ -46,7 +44,7 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
         if (!snapshot.hasData) {
           return SafeArea(
               child: Padding(
-            padding: EdgeInsets.only(left: 32, right: 32),
+            padding: const EdgeInsets.only(left: 32, right: 32),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,

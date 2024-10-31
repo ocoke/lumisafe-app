@@ -1,10 +1,9 @@
-import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_project/pages/signin.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
 
@@ -19,13 +18,11 @@ class AccountArguments {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  static const routeName = '/account';
   bool _emailVerificationSheetShown = false;
 
   @override
   Widget build(BuildContext context) {
-    const String appTitle = 'Lumisafe';
-    final args = ModalRoute.of(context)!.settings.arguments;
+    // final args = ModalRoute.of(context)!.settings.arguments;
     sendEmailVerificationSheetBuilder(BuildContext context) {
       return Wrap(children: [
         Container(
@@ -56,7 +53,7 @@ class _AccountScreenState extends State<AccountScreen> {
                 const SizedBox(height: 16),
                 Text(
                   AppLocalizations.of(context)!.verifyEmailDescription,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 16,
                   ),
                 ),
@@ -67,13 +64,13 @@ class _AccountScreenState extends State<AccountScreen> {
                     OutlinedButton(
                       // elevation: 0,
                       onPressed: () async {
-                        bool _sendingEmailError = false;
+                        bool sendingEmailError = false;
                         Navigator.pop(context);
                         await FirebaseAuth.instance.currentUser!
                             .sendEmailVerification()
                             .catchError((error) {
                           setState(() {
-                            _sendingEmailError = true;
+                            sendingEmailError = true;
                           });
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -89,7 +86,7 @@ class _AccountScreenState extends State<AccountScreen> {
                           );
                         });
                         // Navigator.pop(context);
-                        if (_sendingEmailError == false) {
+                        if (sendingEmailError == false) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
@@ -197,9 +194,11 @@ class _AccountScreenState extends State<AccountScreen> {
                                 const SizedBox(height: 4),
                                 TextButton(
                                   style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,              // Remove padding
-                                    minimumSize: Size(0, 0),               // Remove the minimum button size
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,  // Shrink the tap target size
+                                    padding: EdgeInsets.zero, // Remove padding
+                                    minimumSize: const Size(
+                                        0, 0), // Remove the minimum button size
+                                    tapTargetSize: MaterialTapTargetSize
+                                        .shrinkWrap, // Shrink the tap target size
                                   ),
                                   onPressed: () {
                                     if (!snapshot.data!.emailVerified) {
@@ -208,7 +207,7 @@ class _AccountScreenState extends State<AccountScreen> {
                                         useSafeArea: true,
                                         context: context,
                                         builder:
-                                        sendEmailVerificationSheetBuilder,
+                                            sendEmailVerificationSheetBuilder,
                                       );
                                     }
                                   },
@@ -222,9 +221,12 @@ class _AccountScreenState extends State<AccountScreen> {
                                       // mono-spaced font
                                       // hyper link style
                                       decoration: snapshot.data!.emailVerified
-                                          ? TextDecoration.none : TextDecoration.underline,
-                                      decorationColor: snapshot.data!.emailVerified
-                                          ? Colors.transparent : Colors.orange[900],
+                                          ? TextDecoration.none
+                                          : TextDecoration.underline,
+                                      decorationColor:
+                                          snapshot.data!.emailVerified
+                                              ? Colors.transparent
+                                              : Colors.orange[900],
                                     ),
                                   ),
                                 ),
@@ -243,7 +245,7 @@ class _AccountScreenState extends State<AccountScreen> {
                           SignOutButton(
                             variant: ButtonVariant.outlined,
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                         ],
                       ),
                     ],

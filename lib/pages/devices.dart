@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:pinput/pinput.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../types.dart';
 
@@ -28,7 +27,7 @@ class UpperCaseTextFormatter extends TextInputFormatter {
 // Function to get the input value when the button is pressed
 
 class OTPInput extends StatefulWidget {
-  const OTPInput({Key? key}) : super(key: key);
+  const OTPInput({super.key});
 
   @override
   _OTPInputState createState() => _OTPInputState();
@@ -188,7 +187,7 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
         continueButtonActive = false;
       });
 
-      otpCode = otpCode.substring(0, 4) + '-' + otpCode.substring(4);
+      otpCode = '${otpCode.substring(0, 4)}-${otpCode.substring(4)}';
 
       final otpRef = db.collection('otp').doc(otpCode).withConverter(
         fromFirestore: OTPData.fromFirestore,
@@ -225,7 +224,7 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
         return;
       }
 
-      if (otpData.expired_at != null && currentTime.isAfter(otpData.expired_at.toDate())) {
+      if (currentTime.isAfter(otpData.expired_at.toDate())) {
         print('OTP Code expired');
         setState(() {
           continueButtonActive = true;
@@ -260,7 +259,7 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
+          content: const Text(
               'Device added successfully! Please continue on the device to finish the setup.'),
           action: SnackBarAction(
             label: AppLocalizations.of(context)!.dismiss,
@@ -315,7 +314,7 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
             const SizedBox(height: 16),
             Text(
               AppLocalizations.of(context)!.addDeviceDescription,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 letterSpacing: -0.5,
                 height: 1.2,
@@ -329,7 +328,7 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
             const SizedBox(height: 8),
             Text(
               errorInfo,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Colors.red,
                 fontSize: 14,
               ),
@@ -351,7 +350,7 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
                   child: (getContinueButtonState()
                       ? Text(AppLocalizations.of(context)!.continueBtn)
                       : Padding(
-                    padding: EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(8),
                     child: Container(
                       width: 24,
                       height: 24,
@@ -394,10 +393,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
           child: Title(
             color: Colors.black,
             child: Padding(
-              padding: EdgeInsets.only(top: 32),
+              padding: const EdgeInsets.only(top: 32),
               child: Text(
                 AppLocalizations.of(context)!.devices,
-                style: TextStyle(fontSize: 45, letterSpacing: -2, height: 1.2),
+                style: const TextStyle(fontSize: 45, letterSpacing: -2, height: 1.2),
               ),
             ),
           ),
@@ -410,7 +409,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
             useSafeArea: true,
             context: context,
             builder: (BuildContext context) {
-              return addDeviceButtonSheet();
+              return const addDeviceButtonSheet();
             },
             isScrollControlled: true,
           );
