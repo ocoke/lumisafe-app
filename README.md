@@ -5,7 +5,7 @@
 - [x] Sign in with Email (with verification)
 - [x] Sign in with OAuth (Google)
 - [x] App Localization
-- [ ] *Pairing with Lumisafe Device (in progress)*
+- [x] Pairing with Lumisafe Device
 - [ ] Manage Account (Display Name, Email, Password)
 - [ ] Manage Device (Add, Remove, Rename)
 - [ ] Manage Device Settings
