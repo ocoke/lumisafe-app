@@ -390,7 +390,7 @@ class _PairingScreenState extends State<PairingScreen> {
             child: Padding(
               padding: const EdgeInsets.only(top: 32),
               child: Text(
-                AppLocalizations.of(context)!.devices,
+                "Pairing a new device",
                 style: const TextStyle(
                     fontSize: 45, letterSpacing: -2, height: 1.2),
               ),

@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../types.dart';
+import './pairing.dart';
 
 class DeviceScreen extends StatefulWidget {
   const DeviceScreen({super.key});
@@ -380,8 +381,9 @@ class QRScanner extends StatefulWidget {
 }
 
 final MobileScannerController scannerController = MobileScannerController(
-    // required options for the scanner
+  // required options for the scanner
   formats: <BarcodeFormat>[BarcodeFormat.qrCode],
+  cameraResolution: const Size(1280, 1280),
 );
 
 StreamSubscription<Object?>? _subscription;
@@ -412,10 +414,13 @@ class QRScannerState extends State<QRScanner> with WidgetsBindingObserver {
       });
 
       if (_barcode != null && _barcode!.displayValue != null) {
-        unawaited(scannerController.stop());
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          Navigator.of(context).pop();
-        });
+        await scannerController.stop();
+        Navigator.pop(context);
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const PairingScreen()),
+        );
       }
     }
   }
@@ -468,10 +473,13 @@ class QRScannerState extends State<QRScanner> with WidgetsBindingObserver {
       // crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // const SizedBox(height: 16),
-        MobileScanner(
-          controller: scannerController,
-          onDetect: _handleBarcode,
-          fit: BoxFit.contain,
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: MobileScanner(
+            controller: scannerController,
+            onDetect: _handleBarcode,
+            fit: BoxFit.fitHeight,
+          ),
         ),
 
         // SizedBox(height: 20 + MediaQuery.of(context).viewInsets.bottom),
@@ -519,7 +527,7 @@ class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
       ),
 
       // height 320 + keyboard
-      height: 620 + MediaQuery.of(context).viewInsets.bottom,
+      height: 500 + MediaQuery.of(context).viewInsets.bottom,
       child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -534,8 +542,17 @@ class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
                   letterSpacing: -1,
                 ),
               ),
+              const SizedBox(height: 32),
+              const Center(
+                child: SizedBox(
+                  height: 300,
+                  width: 300,
+                  child: QRScanner(),
+                ),
+              ),
               const SizedBox(height: 16),
-              const SizedBox(height: 500, width: double.infinity, child: QRScanner()),
+              TextButton(onPressed: () {}, child: const Text('Enter code')),
+              const SizedBox(height: 16,)
             ],
           )),
     );
@@ -583,9 +600,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
       ),
     );
   }
+
   @override
   Future<void> dispose() async {
     super.dispose();
-    await scannerController.dispose();
   }
 }
