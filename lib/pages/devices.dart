@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import '../types.dart';
 
 class DeviceScreen extends StatefulWidget {
@@ -101,12 +104,11 @@ class _OTPInputState extends State<OTPInput> {
             textAlign: TextAlign.center,
             textAlignVertical: TextAlignVertical.center,
             decoration: const InputDecoration(
-              border: OutlineInputBorder(),
-              counterText: "", // Hide the character counter
-              contentPadding: EdgeInsets.only(
-                bottom: 56 / 2 + 2,  // HERE THE IMPORTANT PART
-              )
-            ),
+                border: OutlineInputBorder(),
+                counterText: "", // Hide the character counter
+                contentPadding: EdgeInsets.only(
+                  bottom: 56 / 2 + 2, // HERE THE IMPORTANT PART
+                )),
             keyboardType: TextInputType.visiblePassword,
             inputFormatters: [
               UpperCaseTextFormatter(),
@@ -173,7 +175,6 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
 
   @override
   Widget build(BuildContext context) {
-
     addDeviceHandler() async {
       // Get the input value
       String? otpCode = _getInputValue();
@@ -190,9 +191,9 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
       otpCode = '${otpCode.substring(0, 4)}-${otpCode.substring(4)}';
 
       final otpRef = db.collection('otp').doc(otpCode).withConverter(
-        fromFirestore: OTPData.fromFirestore,
-        toFirestore: (OTPData data, _) => data.toFirestore(),
-      );
+            fromFirestore: OTPData.fromFirestore,
+            toFirestore: (OTPData data, _) => data.toFirestore(),
+          );
       final otpDoc = await otpRef.get();
 
       if (!otpDoc.exists) {
@@ -255,7 +256,6 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
         });
         return;
       }
-
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -350,16 +350,16 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
                   child: (getContinueButtonState()
                       ? Text(AppLocalizations.of(context)!.continueBtn)
                       : Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      padding: const EdgeInsets.all(2.0),
-                      child: const CircularProgressIndicator(
-                        strokeWidth: 3,
-                      ),
-                    ),
-                  )),
+                          padding: const EdgeInsets.all(8),
+                          child: Container(
+                            width: 24,
+                            height: 24,
+                            padding: const EdgeInsets.all(2.0),
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 3,
+                            ),
+                          ),
+                        )),
                   // Text(AppLocalizations.of(context)!.continueBtn),
                 ),
               ],
@@ -372,20 +372,184 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
   }
 }
 
-class _DeviceScreenState extends State<DeviceScreen> {
+class QRScanner extends StatefulWidget {
+  const QRScanner({super.key});
 
+  @override
+  State<QRScanner> createState() => QRScannerState();
+}
+
+final MobileScannerController scannerController = MobileScannerController(
+    // required options for the scanner
+  formats: <BarcodeFormat>[BarcodeFormat.qrCode],
+);
+
+StreamSubscription<Object?>? _subscription;
+
+class QRScannerState extends State<QRScanner> with WidgetsBindingObserver {
+  Barcode? _barcode;
+
+  Widget _buildBarcode(Barcode? value) {
+    if (value == null) {
+      return const Text(
+        'Scan something!',
+        overflow: TextOverflow.fade,
+        style: TextStyle(color: Colors.white),
+      );
+    }
+
+    return Text(
+      value.displayValue ?? 'No display value.',
+      overflow: TextOverflow.fade,
+      style: const TextStyle(color: Colors.white),
+    );
+  }
+
+  void _handleBarcode(BarcodeCapture barcodes) async {
+    if (mounted) {
+      setState(() {
+        _barcode = barcodes.barcodes.firstOrNull;
+      });
+
+      if (_barcode != null && _barcode!.displayValue != null) {
+        unawaited(scannerController.stop());
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.of(context).pop();
+        });
+      }
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // If the controller is not ready, do not try to start or stop it.
+    // Permission dialogs can trigger lifecycle changes before the controller is ready.
+    if (!scannerController.value.hasCameraPermission) {
+      return;
+    }
+
+    switch (state) {
+      case AppLifecycleState.detached:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        return;
+      case AppLifecycleState.resumed:
+        // Restart the scanner when the app is resumed.
+        // Don't forget to resume listening to the barcode events.
+        _subscription = scannerController.barcodes.listen(_handleBarcode);
+
+        unawaited(scannerController.start());
+      case AppLifecycleState.inactive:
+        // Stop the scanner when the app is paused.
+        // Also stop the barcode events subscription.
+        unawaited(_subscription?.cancel());
+        _subscription = null;
+        unawaited(scannerController.stop());
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Start listening to lifecycle changes.
+    WidgetsBinding.instance.addObserver(this);
+
+    // Start listening to the barcode events.
+    _subscription = scannerController.barcodes.listen(_handleBarcode);
+
+    // Finally, start the scanner itself.
+    unawaited(scannerController.start());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      // mainAxisAlignment: MainAxisAlignment.start,
+      // crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // const SizedBox(height: 16),
+        MobileScanner(
+          controller: scannerController,
+          onDetect: _handleBarcode,
+          fit: BoxFit.contain,
+        ),
+
+        // SizedBox(height: 20 + MediaQuery.of(context).viewInsets.bottom),
+      ],
+    );
+  }
+
+  @override
+  Future<void> dispose() async {
+    // Stop listening to lifecycle changes.
+    WidgetsBinding.instance.removeObserver(this);
+    // Stop listening to the barcode events.
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+    // Dispose the widget itself.
+    super.dispose();
+    // Finally, dispose of the controller.
+    await scannerController.stop();
+  }
+}
+
+class ScanQRButtonSheet extends StatefulWidget {
+  const ScanQRButtonSheet({super.key});
+
+  @override
+  State<ScanQRButtonSheet> createState() => _ScanQRButtonSheetState();
+}
+
+class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
   @override
   void initState() {
     super.initState();
   }
 
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Theme.of(context).canvasColor,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(16),
+          topRight: Radius.circular(16),
+        ),
+      ),
 
+      // height 320 + keyboard
+      height: 620 + MediaQuery.of(context).viewInsets.bottom,
+      child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 16),
+              Text(
+                AppLocalizations.of(context)!.addADevice,
+                style: const TextStyle(
+                  fontSize: 24,
+                  letterSpacing: -1,
+                ),
+              ),
+              const SizedBox(height: 16),
+              const SizedBox(height: 500, width: double.infinity, child: QRScanner()),
+            ],
+          )),
+    );
+  }
+}
 
+class _DeviceScreenState extends State<DeviceScreen> {
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    const String appTitle = 'Lumisafe';
-
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -396,7 +560,8 @@ class _DeviceScreenState extends State<DeviceScreen> {
               padding: const EdgeInsets.only(top: 32),
               child: Text(
                 AppLocalizations.of(context)!.devices,
-                style: const TextStyle(fontSize: 45, letterSpacing: -2, height: 1.2),
+                style: const TextStyle(
+                    fontSize: 45, letterSpacing: -2, height: 1.2),
               ),
             ),
           ),
@@ -409,7 +574,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
             useSafeArea: true,
             context: context,
             builder: (BuildContext context) {
-              return const addDeviceButtonSheet();
+              return const ScanQRButtonSheet();
             },
             isScrollControlled: true,
           );
@@ -417,5 +582,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
         child: const Icon(Icons.add),
       ),
     );
+  }
+  @override
+  Future<void> dispose() async {
+    super.dispose();
+    await scannerController.dispose();
   }
 }
