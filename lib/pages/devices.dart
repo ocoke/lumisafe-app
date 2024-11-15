@@ -421,12 +421,28 @@ class QRScannerState extends State<QRScanner> with WidgetsBindingObserver {
         String codeData = _barcode!.displayValue!;
         try {
           final decodedData = jsonDecode(codeData);
+          var uuidString = decodedData['deviceId'];
+
+          // Regular expression to match UUID v4 format
+          final regex = RegExp(
+            r'^[a-fA-F0-9]{8}-'
+            r'[a-fA-F0-9]{4}-'
+            r'4[a-fA-F0-9]{3}-'
+            r'[89abAB][a-fA-F0-9]{3}-'
+            r'[a-fA-F0-9]{12}$',
+          );
+
+          bool isValidFormat = regex.hasMatch(uuidString);
+
+          if (!isValidFormat) {
+            throw ('Invalid UUID format');
+          }
           Navigator.pushNamed(
             context,
             '/pairing',
             arguments: PairingArguments(decodedData['deviceId']),
           );
-        } on FormatException catch (e) {
+        } catch (e) {
           print('Invalid QR Code: $e');
           showDialog(context: context, builder: (BuildContext context) {
             return AlertDialog(
