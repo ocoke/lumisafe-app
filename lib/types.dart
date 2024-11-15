@@ -41,3 +41,8 @@ class OTPData {
   }
 
 }
+
+class PairingArguments {
+  final String deviceId;
+  PairingArguments(this.deviceId);
+}

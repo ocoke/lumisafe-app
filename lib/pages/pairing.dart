@@ -1,4 +1,3 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,362 +13,6 @@ class PairingScreen extends StatefulWidget {
   State<PairingScreen> createState() => _PairingScreenState();
 }
 
-class UpperCaseTextFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue, TextEditingValue newValue) {
-    return TextEditingValue(
-      text: newValue.text.toUpperCase(),
-      selection: newValue.selection,
-    );
-  }
-}
-
-// Function to get the input value when the button is pressed
-
-class OTPInput extends StatefulWidget {
-  const OTPInput({super.key});
-
-  @override
-  _OTPInputState createState() => _OTPInputState();
-}
-
-class _OTPInputState extends State<OTPInput> {
-  final List<FocusNode> _focusNodes = List.generate(9, (_) => FocusNode());
-  final List<TextEditingController> _controllers =
-  List.generate(8, (_) => TextEditingController());
-
-  @override
-  void dispose() {
-    for (var focusNode in _focusNodes) {
-      focusNode.dispose();
-    }
-    for (var controller in _controllers) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
-
-  void _moveFocus(BuildContext context, int index, int direction) {
-    if (direction == 1) {
-      if (index < 7) {
-        FocusScope.of(context).requestFocus(_focusNodes[index + 1]);
-      } else {
-        FocusScope.of(context).unfocus(); // Last digit, unfocus
-      }
-    } else {
-      if (index > 0) {
-        FocusScope.of(context).requestFocus(_focusNodes[index - 1]);
-      } else {
-        FocusScope.of(context).unfocus(); // Last digit, unfocus
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 0.0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (int i = 0; i < 4; i++) // First 4 digits
-            Expanded(child: _buildOtpInput(i)),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.0),
-            child: Text(
-              '-',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ), // Hyphen in the middle
-          ),
-          for (int i = 4; i < 8; i++) // Last 4 digits
-            Expanded(child: _buildOtpInput(i)),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildOtpInput(int index) {
-    return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 1.0),
-        child: SizedBox(
-          width: 40,
-          height: 56,
-          child: TextField(
-            controller: _controllers[index],
-            focusNode: _focusNodes[index],
-            maxLength: 1,
-            textAlign: TextAlign.center,
-            textAlignVertical: TextAlignVertical.center,
-            decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                counterText: "", // Hide the character counter
-                contentPadding: EdgeInsets.only(
-                  bottom: 56 / 2 + 2, // HERE THE IMPORTANT PART
-                )),
-            keyboardType: TextInputType.visiblePassword,
-            inputFormatters: [
-              UpperCaseTextFormatter(),
-              FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
-            ],
-            style: GoogleFonts.cousine(
-              fontSize: 20,
-            ),
-            contextMenuBuilder:
-                (BuildContext context, EditableTextState editableTextState) {
-              return Container(); // Returning an empty container disables the context menu
-            },
-            onChanged: (value) {
-              if (value.isNotEmpty) {
-                _moveFocus(context, index, 1);
-              } else {
-                _moveFocus(context, index, -1);
-              }
-            },
-          ),
-        ));
-  }
-
-  String getOtpCode() {
-    String otpCode = '';
-    for (var controller in _controllers) {
-      otpCode += controller.text;
-    }
-    return otpCode;
-  }
-}
-
-class addDeviceButtonSheet extends StatefulWidget {
-  const addDeviceButtonSheet({super.key});
-
-  @override
-  State<addDeviceButtonSheet> createState() => _addDeviceButtonSheetState();
-}
-
-class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  final GlobalKey<_OTPInputState> otpKey = GlobalKey<_OTPInputState>();
-  final db = FirebaseFirestore.instance;
-  Widget buildInputCode() {
-    return OTPInput(key: otpKey);
-  }
-
-  _getInputValue() {
-    // Access the OTPInput state using the GlobalKey
-    String otpCode = otpKey.currentState!.getOtpCode();
-    if (otpCode.length != 8) {
-      print('Invalid OTP Code');
-      return null;
-    }
-    return otpCode;
-  }
-
-  bool continueButtonActive = true;
-  String errorInfo = "";
-
-  @override
-  Widget build(BuildContext context) {
-    addDeviceHandler() async {
-      // Get the input value
-      String? otpCode = _getInputValue();
-      if (otpCode == null || otpCode.length != 8) {
-        return;
-      }
-      // Add the device to the database
-
-      print(continueButtonActive);
-      setState(() {
-        continueButtonActive = false;
-      });
-
-      otpCode = '${otpCode.substring(0, 4)}-${otpCode.substring(4)}';
-
-      final otpRef = db.collection('otp').doc(otpCode).withConverter(
-        fromFirestore: OTPData.fromFirestore,
-        toFirestore: (OTPData data, _) => data.toFirestore(),
-      );
-      final otpDoc = await otpRef.get();
-
-      if (!otpDoc.exists) {
-        print('Invalid OTP Code');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "Invalid code. Please check and try again.";
-        });
-        return;
-      }
-
-      final FirebaseAuth auth = FirebaseAuth.instance;
-      final user = auth.currentUser;
-      if (user == null) {
-        errorInfo = "The user is not signed in.";
-        return;
-      }
-
-      // get current time
-      final currentTime = DateTime.now();
-      final otpData = otpDoc.data();
-
-      if (otpData == null) {
-        print('Invalid OTP Code');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "Invalid code. Please check and try again.";
-        });
-        return;
-      }
-
-      if (currentTime.isAfter(otpData.expired_at.toDate())) {
-        print('OTP Code expired');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "The code has expired. Please try again.";
-        });
-        return;
-      }
-      if (otpData.verified) {
-        print('OTP Code already verified');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "The code has already been verified.";
-        });
-        return;
-      }
-
-      otpData.userId = user.uid;
-      otpData.verified = true;
-
-      // mark the otp code as verified
-      try {
-        await otpRef.set(otpData, SetOptions(merge: true));
-      } on FirebaseException catch (e) {
-        print('Failed to add device: $e');
-        setState(() {
-          continueButtonActive = true;
-          errorInfo = "Failed to add device. Please try again.";
-        });
-        return;
-      }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-              'Device added successfully! Please continue on the device to finish the setup.'),
-          action: SnackBarAction(
-            label: AppLocalizations.of(context)!.dismiss,
-            onPressed: () {
-              // Code to execute.
-            },
-          ),
-        ),
-      );
-
-      // finish adding the device
-
-      setState(() {
-        continueButtonActive = true;
-        errorInfo = "";
-      });
-
-      // Close the bottom sheet
-      Navigator.pop(context);
-    }
-
-    bool getContinueButtonState() {
-      return continueButtonActive;
-    }
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).canvasColor,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(16),
-          topRight: Radius.circular(16),
-        ),
-      ),
-
-      // height 320 + keyboard
-      height: 320 + MediaQuery.of(context).viewInsets.bottom,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 16),
-            Text(
-              AppLocalizations.of(context)!.addADevice,
-              style: const TextStyle(
-                fontSize: 24,
-                letterSpacing: -1,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              AppLocalizations.of(context)!.addDeviceDescription,
-              style: const TextStyle(
-                fontSize: 16,
-                letterSpacing: -0.5,
-                height: 1.2,
-                color: Color.fromRGBO(0, 0, 0, 0.7),
-              ),
-            ),
-            const SizedBox(height: 22),
-            Expanded(
-              child: buildInputCode(),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              errorInfo,
-              style: const TextStyle(
-                color: Colors.red,
-                fontSize: 14,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              // padding: EdgeInsets.only(top: 16),
-              children: <Widget>[
-                OutlinedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: Text(AppLocalizations.of(context)!.cancelBtn),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: getContinueButtonState() ? addDeviceHandler : null,
-                  child: (getContinueButtonState()
-                      ? Text(AppLocalizations.of(context)!.continueBtn)
-                      : Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      padding: const EdgeInsets.all(2.0),
-                      child: const CircularProgressIndicator(
-                        strokeWidth: 3,
-                      ),
-                    ),
-                  )),
-                  // Text(AppLocalizations.of(context)!.continueBtn),
-                ),
-              ],
-            ),
-            SizedBox(height: 20 + MediaQuery.of(context).viewInsets.bottom),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 
 
 class _PairingScreenState extends State<PairingScreen> {
@@ -378,41 +21,215 @@ class _PairingScreenState extends State<PairingScreen> {
     super.initState();
   }
 
+  bool isDeviceStatusLoading = false;
+  bool isDeviceLocked = false;
+
+  static const routeName = '/pairing';
+
+  List<String> locations = [
+    'Living Room',
+    'Bedroom',
+    'Bathroom',
+    'Other',
+  ];
+
+  String? selectedLocation;
+
   @override
   Widget build(BuildContext context) {
+    final args = ModalRoute.of(context)!.settings.arguments as PairingArguments;
 
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Title(
-            color: Colors.black,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 32),
-              child: Text(
-                "Pairing a new device",
-                style: const TextStyle(
-                    fontSize: 45, letterSpacing: -2, height: 1.2),
+            padding: const EdgeInsets.all(24.0),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Title(
+                    color: Colors.black,
+                    child: const Padding(
+                      padding: EdgeInsets.only(top: 32),
+                      child: Text(
+                        "Pair with the new Lumisafe device",
+                        style: TextStyle(
+                            fontSize: 45, letterSpacing: -2.5, height: 1.1),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 18,
+                  ),
+                  // progress indicator, controlled by isDeviceStatusLoading
+                  Builder(
+                    builder: (context) {
+                      if (isDeviceStatusLoading) {
+                        return const Padding(padding: EdgeInsets.only(top: 8, bottom: 8), child: LinearProgressIndicator(
+                          semanticsLabel: 'Please wait...',
+                        ));
+                      } else {
+                        return const SizedBox.shrink();
+                      }
+                    },
+                  ),
+              
+                  const SizedBox(
+                    height: 24,
+                  ),
+                  TextField(
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: 'Device ID',
+                    ),
+                    // disabled is true by default
+                    enabled: false,
+                    // default value: args.deviceId
+                    controller: TextEditingController(text: args.deviceId),
+                  ),
+                  const SizedBox(
+                    height: 16,
+                  ),
+                  TextField(
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: 'Name',
+                    ),
+                    // disabled is true by default
+                    enabled: isDeviceStatusLoading ? false : true,
+                    // placeholder = device name
+                    controller: TextEditingController(text: "Lumisafe Device"),
+                  ),
+                  const SizedBox(
+                    height: 16,
+                  ),
+                  Builder(
+                    builder: (context) {
+              
+              
+              
+                      TextEditingController newLocationController = TextEditingController();
+              
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          DropdownButtonFormField<String>(
+                            decoration: const InputDecoration(
+                              border: OutlineInputBorder(),
+                              labelText: 'Location',
+                            ),
+                            items: [
+                              ...locations.map((location) {
+                                return DropdownMenuItem<String>(
+                                  value: location,
+                                  child: Text(location),
+                                );
+                              }).toList(),
+                              const DropdownMenuItem(child: Text("Add new location",), value: "@add_new_location")
+                            ],
+                            value: selectedLocation,
+                            onChanged: (newValue) {
+                              if (newValue == "@add_new_location") {
+                                showDialog(context: context, builder: (context) {
+                                  return AlertDialog(
+                                    title: const Text("Add new location"),
+                                    content: TextField(
+                                      controller: newLocationController,
+                                      decoration: const InputDecoration(
+                                        border: OutlineInputBorder(),
+                                        labelText: 'Location',
+                                      ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        child: const Text("Cancel"),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          if (newLocationController.text.isNotEmpty) {
+                                            setState(() {
+                                              locations.add(newLocationController.text);
+                                              selectedLocation = newLocationController.text;
+                                              print(selectedLocation);
+                                              newLocationController.clear();
+                                            });
+                                          }
+                                          Navigator.of(context).pop();
+                                        },
+                                        child: const Text("Add"),
+                                      ),
+                                    ],
+                                  );
+                                });
+                              } else {
+                                setState(() {
+                                  selectedLocation = newValue;
+                                });
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+              
+                      );
+                    },
+                  ),
+                  const SizedBox(
+                    height: 24,
+                  ),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      OutlinedButton(onPressed: () => {
+                        Navigator.pop(context)
+                      }, child: const Text("Cancel")),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        onPressed: () async {
+                          setState(() {
+                            isDeviceStatusLoading = true;
+                          });
+
+                          // simulate a delay
+                          await Future.delayed(const Duration(seconds: 2));
+
+                          setState(() {
+                            isDeviceStatusLoading = false;
+                          });
+
+                          // show a dialog
+                          showDialog(
+                            context: context,
+                            builder: (context) {
+                              return AlertDialog(
+                                title: const Text("Device paired"),
+                                content: const Text("The device has been successfully paired."),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                    },
+                                    child: const Text("OK"),
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                        },
+                        child: const Text("Continue"),
+                      ),
+                    ],
+                  )
+                ],
               ),
-            ),
-          ),
-        ),
+            )),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          // showModalBottomSheet<void>(
-          //   // isScrollControlled: true,
-          //   useSafeArea: true,
-          //   context: context,
-          //   builder: (BuildContext context) {
-          //     return const ScanQRButtonSheet();
-          //   },
-          //   isScrollControlled: true,
-          // );
-          return;
-        },
-        child: const Icon(Icons.add),
-      ),
+
     );
   }
 }

@@ -86,6 +86,17 @@
   "continueWithApple": "Continue with Apple",
     "@continueWithApple": {
         "description": "The title of the continue with Apple button"
+    },
+  "addADevicefromOTP": "Add a device from OTP code",
+    "@addADevicefromOTP": {
+        "description": "The title of the add device from OTP page"
+    },
+  "addADevicefromQR": "Add a device from QR code",
+    "@addADevicefromQR": {
+        "description": "The title of the add device from QR page"
+    },
+  "addADevicefromQRDescription": "Scan the device QR code to add a device.",
+    "@addADevicefromQRDescription": {
+        "description": "The instruction of adding a device from QR code"
     }
-
 }

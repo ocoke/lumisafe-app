@@ -8,7 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../types.dart';
-import './pairing.dart';
+import 'dart:convert';
 
 class DeviceScreen extends StatefulWidget {
   const DeviceScreen({super.key});
@@ -142,14 +142,14 @@ class _OTPInputState extends State<OTPInput> {
   }
 }
 
-class addDeviceButtonSheet extends StatefulWidget {
-  const addDeviceButtonSheet({super.key});
+class AddDeviceButtonSheet extends StatefulWidget {
+  const AddDeviceButtonSheet({super.key});
 
   @override
-  State<addDeviceButtonSheet> createState() => _addDeviceButtonSheetState();
+  State<AddDeviceButtonSheet> createState() => _AddDeviceButtonSheetState();
 }
 
-class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
+class _AddDeviceButtonSheetState extends State<AddDeviceButtonSheet> {
   @override
   void initState() {
     super.initState();
@@ -306,7 +306,7 @@ class _addDeviceButtonSheetState extends State<addDeviceButtonSheet> {
           children: [
             const SizedBox(height: 16),
             Text(
-              AppLocalizations.of(context)!.addADevice,
+              AppLocalizations.of(context)!.addADevicefromOTP,
               style: const TextStyle(
                 fontSize: 24,
                 letterSpacing: -1,
@@ -388,6 +388,8 @@ final MobileScannerController scannerController = MobileScannerController(
 
 StreamSubscription<Object?>? _subscription;
 
+
+
 class QRScannerState extends State<QRScanner> with WidgetsBindingObserver {
   Barcode? _barcode;
 
@@ -416,11 +418,46 @@ class QRScannerState extends State<QRScanner> with WidgetsBindingObserver {
       if (_barcode != null && _barcode!.displayValue != null) {
         await scannerController.stop();
         Navigator.pop(context);
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const PairingScreen()),
-        );
+        String codeData = _barcode!.displayValue!;
+        try {
+          final decodedData = jsonDecode(codeData);
+          Navigator.pushNamed(
+            context,
+            '/pairing',
+            arguments: PairingArguments(decodedData['deviceId']),
+          );
+        } on FormatException catch (e) {
+          print('Invalid QR Code: $e');
+          showDialog(context: context, builder: (BuildContext context) {
+            return AlertDialog(
+              title: const Text('QR Code Can\'t be Recognized'),
+              content: const Text(
+                'The QR code you scanned is probably not a valid Lumisafe device QR code. Please try again.',
+              ),
+              actions: <Widget>[
+                TextButton(
+                  style: TextButton.styleFrom(
+                    textStyle: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  child: const Text('Close'),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    // showModalBottomSheet<void>(
+                    //   // isScrollControlled: true,
+                    //   useSafeArea: true,
+                    //   context: context,
+                    //   builder: (BuildContext context) {
+                    //     return const ScanQRButtonSheet();
+                    //   },
+                    //   isScrollControlled: true,
+                    // );
+                  },
+                ),
+              ],
+            );
+          },);
+          return;
+        }
       }
     }
   }
@@ -478,7 +515,7 @@ class QRScannerState extends State<QRScanner> with WidgetsBindingObserver {
           child: MobileScanner(
             controller: scannerController,
             onDetect: _handleBarcode,
-            fit: BoxFit.fitHeight,
+            fit: BoxFit.cover,
           ),
         ),
 
@@ -527,7 +564,7 @@ class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
       ),
 
       // height 320 + keyboard
-      height: 500 + MediaQuery.of(context).viewInsets.bottom,
+      height: 530 + MediaQuery.of(context).viewInsets.bottom,
       child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -542,6 +579,16 @@ class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
                   letterSpacing: -1,
                 ),
               ),
+              const SizedBox(height: 12),
+              Text(
+                AppLocalizations.of(context)!.addADevicefromQRDescription,
+                style: const TextStyle(
+                  fontSize: 16,
+                  letterSpacing: -0.5,
+                  height: 1.2,
+                  color: Color.fromRGBO(0, 0, 0, 0.7),
+                ),
+              ),
               const SizedBox(height: 32),
               const Center(
                 child: SizedBox(
@@ -551,7 +598,18 @@ class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
                 ),
               ),
               const SizedBox(height: 16),
-              TextButton(onPressed: () {}, child: const Text('Enter code')),
+              TextButton(onPressed: () {
+                Navigator.pop(context);
+                showModalBottomSheet<void>(
+                  // isScrollControlled: true,
+                  useSafeArea: true,
+                  context: context,
+                  builder: (BuildContext context) {
+                    return const AddDeviceButtonSheet();
+                  },
+                  isScrollControlled: true,
+                );
+              }, child: const Text('Enter code')),
               const SizedBox(height: 16,)
             ],
           )),

@@ -3,6 +3,7 @@ import 'package:firebase_ui_localizations/firebase_ui_localizations.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_project/pages/pairing.dart';
 import 'package:flutter_project/pages/signin.dart';
 
 // Pages
@@ -96,6 +97,7 @@ class _MyAppState extends State<MyApp> {
         '/activities': (context) => const ActivityScreen(),
         '/account': (context) => const AccountScreen(),
         '/dashboard': (context) => const DashboardScreen(),
+        '/pairing': (context) => const PairingScreen(),
       },
       home: const HomePg(),
     );
