@@ -1,9 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import '../types.dart';
 
 class PairingScreen extends StatefulWidget {
@@ -13,27 +10,130 @@ class PairingScreen extends StatefulWidget {
   State<PairingScreen> createState() => _PairingScreenState();
 }
 
-
-
 class _PairingScreenState extends State<PairingScreen> {
-  @override
-  void initState() {
-    super.initState();
-  }
+  final db = FirebaseFirestore.instance;
 
   bool isDeviceStatusLoading = false;
   bool isDeviceLocked = false;
-
-  static const routeName = '/pairing';
+  String deviceOwner = "";
 
   List<String> locations = [
-    'Living Room',
-    'Bedroom',
-    'Bathroom',
-    'Other',
+    'Default',
   ];
 
   String? selectedLocation;
+  String? deviceName;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Add this flag to track mounted state
+    bool isScreenMounted = true;
+
+    Future.delayed(Duration.zero, () async {
+      if (!mounted)
+        return; // Check if widget is still mounted before proceeding
+
+      final args =
+          ModalRoute.of(context)!.settings.arguments as PairingArguments;
+
+      if (!mounted) return;
+      setState(() {
+        isDeviceStatusLoading = true;
+      });
+
+      try {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user == null || !user.emailVerified) {
+          // Show error dialog to user
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text("The user is not verified"),
+              content: const Text(
+                  "Please sign in or verify your account to continue."),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text("OK"),
+                ),
+              ],
+            ),
+          );
+          return;
+        }
+
+        final userDoc = await db.collection('users').doc(user.uid).get();
+        if (!mounted) return;
+        if (userDoc.exists) {
+          final userData = userDoc.data();
+          if (userData == null) return;
+
+          if (userData['locations'] != null) {
+            final userLocations = userData['locations'] as List<dynamic>;
+            setState(() {
+              locations.addAll(userLocations
+                  .map((e) => e.toString())
+                  .toSet()
+                  .difference(locations.toSet()));
+            });
+          }
+        }
+
+        final deviceDoc = await db
+            .collection('devices')
+            .doc(args.deviceId)
+            .withConverter(
+              fromFirestore: (snapshot, _) => snapshot.data() ?? {},
+              toFirestore: (data, _) => data as Map<String, dynamic>,
+            )
+            .get();
+
+        if (!mounted) return;
+
+        if (deviceDoc.exists) {
+          final deviceData = deviceDoc.data();
+          if (deviceData == null) return;
+          setState(() {
+            isDeviceLocked = deviceData['locked'] ?? false;
+            deviceOwner = deviceData['userId'] ?? '';
+          });
+        }
+      } catch (e) {
+        if (!mounted) return;
+        // Show error dialog to user
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text("Error"),
+            content: const Text(
+                "Unable to fetch device status. Please check your permissions and try again."),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text("OK"),
+              ),
+            ],
+          ),
+        );
+        print('Error fetching device status: $e');
+      } finally {
+        if (!mounted) return;
+        setState(() {
+          isDeviceStatusLoading = false;
+        });
+      }
+    });
+  }
+
+// Add dispose method
+  @override
+  void dispose() {
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,11 +150,13 @@ class _PairingScreenState extends State<PairingScreen> {
                 children: <Widget>[
                   Title(
                     color: Colors.black,
-                    child: const Padding(
-                      padding: EdgeInsets.only(top: 32),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 32),
                       child: Text(
-                        "Pair with the new Lumisafe device",
-                        style: TextStyle(
+                        isDeviceLocked
+                            ? "Device is paired with another user"
+                            : "Pair with the new Lumisafe device",
+                        style: const TextStyle(
                             fontSize: 45, letterSpacing: -2.5, height: 1.1),
                       ),
                     ),
@@ -66,171 +168,396 @@ class _PairingScreenState extends State<PairingScreen> {
                   Builder(
                     builder: (context) {
                       if (isDeviceStatusLoading) {
-                        return const Padding(padding: EdgeInsets.only(top: 8, bottom: 8), child: LinearProgressIndicator(
-                          semanticsLabel: 'Please wait...',
-                        ));
+                        return const Padding(
+                            padding: EdgeInsets.only(top: 8, bottom: 8),
+                            child: LinearProgressIndicator(
+                              semanticsLabel: 'Please wait...',
+                            ));
                       } else {
                         return const SizedBox.shrink();
                       }
                     },
                   ),
-              
-                  const SizedBox(
-                    height: 24,
-                  ),
-                  TextField(
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      labelText: 'Device ID',
-                    ),
-                    // disabled is true by default
-                    enabled: false,
-                    // default value: args.deviceId
-                    controller: TextEditingController(text: args.deviceId),
-                  ),
-                  const SizedBox(
-                    height: 16,
-                  ),
-                  TextField(
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(),
-                      labelText: 'Name',
-                    ),
-                    // disabled is true by default
-                    enabled: isDeviceStatusLoading ? false : true,
-                    // placeholder = device name
-                    controller: TextEditingController(text: "Lumisafe Device"),
-                  ),
-                  const SizedBox(
-                    height: 16,
-                  ),
+
                   Builder(
                     builder: (context) {
-
-
-              
-              
-                      TextEditingController newLocationController = TextEditingController();
-              
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          DropdownButtonFormField<String>(
-                            decoration: const InputDecoration(
-                              border: OutlineInputBorder(),
-                              labelText: 'Location',
+                      if (isDeviceLocked) {
+                        return Column(
+                          children: [
+                            const Text(
+                              "This device is already paired with another user. To proceed, please contact the current owner to unpair it. \n\nIf you’re the owner, navigate to Device > [Device ID] > Settings > Delete to unpair. For assistance or if this is an error, please contact support at support@lumisafe.app.",
+                              style:
+                                  TextStyle(color: Colors.black, fontSize: 16),
                             ),
-                            items: [
-                              ...locations.map((location) {
-                                return DropdownMenuItem<String>(
-                                  value: location,
-                                  child: Text(location),
-                                );
-                              }).toList(),
-                              const DropdownMenuItem(child: Text("Add new location",), value: "@add_new_location")
-                            ],
-                            value: selectedLocation,
-                            onChanged: (newValue) {
-                              if (newValue == "@add_new_location") {
-                                showDialog(context: context, builder: (context) {
-                                  return AlertDialog(
-                                    title: const Text("Add new location"),
-                                    content: TextField(
-                                      controller: newLocationController,
+                            const SizedBox(
+                              height: 36,
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: <Widget>[
+                                FilledButton(
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                    },
+                                    child: const Text("Close")),
+                              ],
+                            )
+                          ],
+                        );
+                      } else {
+                        return Column(
+                          children: [
+                            const SizedBox(
+                              height: 24,
+                            ),
+                            TextField(
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(),
+                                labelText: 'Device ID',
+                              ),
+                              // disabled is true by default
+                              enabled: false,
+                              // default value: args.deviceId
+                              controller:
+                                  TextEditingController(text: args.deviceId),
+                            ),
+                            const SizedBox(
+                              height: 16,
+                            ),
+                            TextField(
+                              decoration: const InputDecoration(
+                                border: OutlineInputBorder(),
+                                labelText: 'Device Name',
+                              ),
+                              // disabled is true by default
+                              enabled: isDeviceStatusLoading ? false : true,
+                              // placeholder = device name
+                              // controller: TextEditingController(text: "Lumisafe Device"),
+                              onChanged: (value) {
+                                setState(() {
+                                  deviceName = value;
+                                });
+                              },
+                            ),
+                            const SizedBox(
+                              height: 16,
+                            ),
+                            Builder(
+                              builder: (context) {
+                                TextEditingController newLocationController =
+                                    TextEditingController();
+
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    DropdownButtonFormField<String>(
                                       decoration: const InputDecoration(
                                         border: OutlineInputBorder(),
                                         labelText: 'Location',
                                       ),
+                                      items: [
+                                        ...locations.map((location) {
+                                          return DropdownMenuItem<String>(
+                                            value: location,
+                                            child: Text(location),
+                                          );
+                                        }),
+                                        const DropdownMenuItem(
+                                            value: "@add_new_location",
+                                            child: Text(
+                                              "Add new location",
+                                            ))
+                                      ],
+                                      value: selectedLocation,
+                                      onChanged: (newValue) {
+                                        if (newValue == "@add_new_location") {
+                                          showDialog(
+                                              context: context,
+                                              builder: (context) {
+                                                return AlertDialog(
+                                                  title: const Text(
+                                                      "Add new location"),
+                                                  content: TextField(
+                                                    controller:
+                                                        newLocationController,
+                                                    decoration:
+                                                        const InputDecoration(
+                                                      border:
+                                                          OutlineInputBorder(),
+                                                      labelText:
+                                                          'Location Name',
+                                                    ),
+                                                  ),
+                                                  actions: [
+                                                    TextButton(
+                                                      onPressed: () {
+                                                        Navigator.of(context)
+                                                            .pop();
+                                                      },
+                                                      child:
+                                                          const Text("Cancel"),
+                                                    ),
+                                                    TextButton(
+                                                      onPressed: () {
+                                                        if (newLocationController
+                                                                .text
+                                                                .isNotEmpty &&
+                                                            !locations.contains(
+                                                                newLocationController
+                                                                    .text)) {
+                                                          setState(() {
+                                                            locations.add(
+                                                                newLocationController
+                                                                    .text);
+                                                            selectedLocation =
+                                                                newLocationController
+                                                                    .text;
+
+                                                            Future.delayed(
+                                                                Duration.zero,
+                                                                () {
+                                                              // sync the location with firebase
+                                                              final user =
+                                                                  FirebaseAuth
+                                                                      .instance
+                                                                      .currentUser;
+                                                              if (user == null)
+                                                                return;
+                                                              db
+                                                                  .collection(
+                                                                      'users')
+                                                                  .doc(user.uid)
+                                                                  .update({
+                                                                'locations': FieldValue
+                                                                    .arrayUnion(
+                                                                        locations)
+                                                              });
+
+                                                              // show a snack bar to notify the user that it has been added
+                                                              ScaffoldMessenger
+                                                                      .of(
+                                                                          context)
+                                                                  .showSnackBar(
+                                                                      SnackBar(
+                                                                content: Text(
+                                                                    "Location ${selectedLocation} has been added."),
+                                                              ));
+                                                            });
+
+                                                            newLocationController
+                                                                .clear();
+                                                          });
+                                                        } else if (locations
+                                                            .contains(
+                                                                newLocationController
+                                                                    .text)) {
+                                                          ScaffoldMessenger.of(
+                                                                  context)
+                                                              .showSnackBar(
+                                                                  SnackBar(
+                                                            content: Text(
+                                                                "Location ${newLocationController.text} already exists."),
+                                                          ));
+                                                          selectedLocation =
+                                                              newLocationController
+                                                                  .text;
+                                                          newLocationController
+                                                              .clear();
+                                                        }
+                                                        Navigator.of(context)
+                                                            .pop();
+                                                      },
+                                                      child: const Text("Add"),
+                                                    ),
+                                                  ],
+                                                );
+                                              });
+                                        } else {
+                                          setState(() {
+                                            selectedLocation = newValue;
+                                          });
+                                        }
+                                      },
+                                      style:
+                                          Theme.of(context).textTheme.bodyLarge,
+                                      dropdownColor:
+                                          Theme.of(context).colorScheme.surface,
+                                      iconEnabledColor:
+                                          Theme.of(context).colorScheme.primary,
                                     ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-                                        },
-                                        child: const Text("Cancel"),
-                                      ),
-                                      TextButton(
-                                        onPressed: () {
-                                          if (newLocationController.text.isNotEmpty) {
-                                            setState(() {
-                                              locations.add(newLocationController.text);
-                                              selectedLocation = newLocationController.text;
-                                              print(selectedLocation);
-                                              newLocationController.clear();
-                                            });
-                                          }
-                                          Navigator.of(context).pop();
-                                        },
-                                        child: const Text("Add"),
-                                      ),
-                                    ],
-                                  );
-                                });
-                              } else {
-                                setState(() {
-                                  selectedLocation = newValue;
-                                });
-                              }
-                            },
-                          ),
-                          const SizedBox(height: 16),
-                        ],
-              
-                      );
+                                    const SizedBox(height: 16),
+                                  ],
+                                );
+                              },
+                            ),
+                            const SizedBox(
+                              height: 24,
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: <Widget>[
+                                OutlinedButton(
+                                    onPressed: () => {Navigator.pop(context)},
+                                    child: const Text("Cancel")),
+                                const SizedBox(width: 8),
+                                FilledButton(
+                                  onPressed: () async {
+                                    try {
+                                      setState(() {
+                                        isDeviceStatusLoading = true;
+                                      });
+
+                                      // check if the device is locked
+                                      final deviceDoc = await db
+                                          .collection('devices')
+                                          .doc(args.deviceId)
+                                          .get();
+                                      if (!deviceDoc.exists) {
+                                        // show a dialog
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) {
+                                            return AlertDialog(
+                                              title: const Text(
+                                                  "Device not found"),
+                                              content: const Text(
+                                                  "The device you are trying to pair with does not exist."),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () {
+                                                    Navigator.of(context).pop();
+                                                  },
+                                                  child: const Text("OK"),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        );
+                                        setState(() {
+                                          isDeviceStatusLoading = false;
+                                        });
+                                        return;
+                                      }
+                                      final FirebaseAuth auth =
+                                          FirebaseAuth.instance;
+                                      final user = auth.currentUser;
+                                      if (user == null || !user.emailVerified) {
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) {
+                                            return AlertDialog(
+                                              title: const Text(
+                                                  "The user is not verified"),
+                                              content: const Text(
+                                                  "Please sign in or verify your account to continue."),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () {
+                                                    Navigator.of(context).pop();
+                                                  },
+                                                  child: const Text("OK"),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        );
+                                        return;
+                                      }
+
+                                      final deviceData = deviceDoc.data()
+                                          as Map<String, dynamic>;
+
+                                      if ((deviceData['locked'] != null &&
+                                              deviceData['locked']) ||
+                                          deviceData['userId'] != null) {
+                                        setState(() {
+                                          isDeviceLocked = true;
+                                          isDeviceStatusLoading = false;
+                                        });
+                                        return;
+                                      }
+
+                                      // update the device
+                                      await db
+                                          .collection('devices')
+                                          .doc(args.deviceId)
+                                          .update({
+                                        'locked': true,
+                                        'activated': true,
+                                        'deviceKey': null,
+                                        'userId': user.uid,
+                                        'name': deviceName ?? "Lumisafe Device",
+                                        'location':
+                                            selectedLocation ?? "Default",
+                                      });
+
+                                      // update the user
+                                      await db
+                                          .collection('users')
+                                          .doc(user.uid)
+                                          .update({
+                                        'devices': FieldValue.arrayUnion([args.deviceId]),
+                                      });
+
+                                      setState(() {
+                                        isDeviceStatusLoading = false;
+                                      });
+                                    } catch (e) {
+                                      print('Error pairing device: $e');
+                                      if (!mounted) return;
+                                      // Show error dialog to user
+                                      showDialog(
+                                        context: context,
+                                        builder: (context) => AlertDialog(
+                                          title: const Text("Error"),
+                                          content: const Text(
+                                              "Failed to pair the device. Please check your permissions and try again."),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.of(context).pop(),
+                                              child: const Text("OK"),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      setState(() {
+                                        isDeviceStatusLoading = false;
+                                      });
+                                    }
+
+                                    // show a dialog
+                                    // showDialog(
+                                    //   context: context,
+                                    //   builder: (context) {
+                                    //     return AlertDialog(
+                                    //       title: const Text("Device paired"),
+                                    //       content: const Text("The device has been successfully paired."),
+                                    //       actions: [
+                                    //         TextButton(
+                                    //           onPressed: () {
+                                    //             Navigator.of(context).pop();
+                                    //           },
+                                    //           child: const Text("OK"),
+                                    //         ),
+                                    //       ],
+                                    //     );
+                                    //   },
+                                    // );
+                                    if (context.mounted) Navigator.pop(context);
+                                  },
+                                  child: const Text("Continue"),
+                                ),
+                              ],
+                            )
+                          ],
+                        );
+                      }
                     },
-                  ),
-                  const SizedBox(
-                    height: 24,
-                  ),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: <Widget>[
-                      OutlinedButton(onPressed: () => {
-                        Navigator.pop(context)
-                      }, child: const Text("Cancel")),
-                      const SizedBox(width: 8),
-                      FilledButton(
-                        onPressed: () async {
-                          setState(() {
-                            isDeviceStatusLoading = true;
-                          });
-
-                          // simulate a delay
-                          await Future.delayed(const Duration(seconds: 2));
-
-                          setState(() {
-                            isDeviceStatusLoading = false;
-                          });
-
-                          // show a dialog
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              return AlertDialog(
-                                title: const Text("Device paired"),
-                                content: const Text("The device has been successfully paired."),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () {
-                                      Navigator.of(context).pop();
-                                    },
-                                    child: const Text("OK"),
-                                  ),
-                                ],
-                              );
-                            },
-                          );
-                        },
-                        child: const Text("Continue"),
-                      ),
-                    ],
                   )
                 ],
               ),
             )),
       ),
-
     );
   }
 }

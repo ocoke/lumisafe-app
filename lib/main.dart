@@ -62,6 +62,12 @@ ThemeData _theme_builder() {
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
   );
+  baseTheme = baseTheme.copyWith(
+    textTheme: baseTheme.textTheme.copyWith(
+      bodyLarge: baseTheme.textTheme.bodyLarge?.copyWith(letterSpacing: -0.45),
+      bodyMedium: baseTheme.textTheme.bodyMedium?.copyWith(letterSpacing: -0.25),
+    ),
+  );
   // if android use Inter font
   if (Platform.isAndroid) {
     return baseTheme.copyWith(
