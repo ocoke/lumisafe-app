@@ -32,12 +32,15 @@ class _PairingScreenState extends State<PairingScreen> {
     bool isScreenMounted = true;
 
     Future.delayed(Duration.zero, () async {
-      if (!mounted)
+      if (!mounted) {
         return; // Check if widget is still mounted before proceeding
+      }
 
       final args =
           ModalRoute.of(context)!.settings.arguments as PairingArguments;
 
+
+      final deviceId = args.deviceId.toLowerCase();
       if (!mounted) return;
       setState(() {
         isDeviceStatusLoading = true;
@@ -85,10 +88,10 @@ class _PairingScreenState extends State<PairingScreen> {
 
         final deviceDoc = await db
             .collection('devices')
-            .doc(args.deviceId)
+            .doc(deviceId)
             .withConverter(
               fromFirestore: (snapshot, _) => snapshot.data() ?? {},
-              toFirestore: (data, _) => data as Map<String, dynamic>,
+              toFirestore: (data, _) => data,
             )
             .get();
 
@@ -101,7 +104,33 @@ class _PairingScreenState extends State<PairingScreen> {
             isDeviceLocked = deviceData['locked'] ?? false;
             deviceOwner = deviceData['userId'] ?? '';
           });
+        } else {
+            // show a dialog
+            showDialog(
+              context: context,
+              builder: (context) {
+                return AlertDialog(
+                  title: const Text(
+                      "Device not found"),
+                  content: const Text(
+                      "The device you are trying to pair with does not exist."),
+                  actions: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      child: const Text("OK"),
+                    ),
+                  ],
+                );
+              },
+            );
+            setState(() {
+              isDeviceStatusLoading = false;
+            });
+            return;
         }
+
       } catch (e) {
         if (!mounted) return;
         // Show error dialog to user
@@ -138,7 +167,7 @@ class _PairingScreenState extends State<PairingScreen> {
   @override
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)!.settings.arguments as PairingArguments;
-
+    final deviceId = args.deviceId.toLowerCase();
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -217,9 +246,9 @@ class _PairingScreenState extends State<PairingScreen> {
                               ),
                               // disabled is true by default
                               enabled: false,
-                              // default value: args.deviceId
+                              // default value: deviceId
                               controller:
-                                  TextEditingController(text: args.deviceId),
+                                  TextEditingController(text: deviceId),
                             ),
                             const SizedBox(
                               height: 16,
@@ -321,8 +350,9 @@ class _PairingScreenState extends State<PairingScreen> {
                                                                   FirebaseAuth
                                                                       .instance
                                                                       .currentUser;
-                                                              if (user == null)
+                                                              if (user == null) {
                                                                 return;
+                                                              }
                                                               db
                                                                   .collection(
                                                                       'users')
@@ -340,7 +370,7 @@ class _PairingScreenState extends State<PairingScreen> {
                                                                   .showSnackBar(
                                                                       SnackBar(
                                                                 content: Text(
-                                                                    "Location ${selectedLocation} has been added."),
+                                                                    "Location $selectedLocation has been added."),
                                                               ));
                                                             });
 
@@ -410,7 +440,7 @@ class _PairingScreenState extends State<PairingScreen> {
                                       // check if the device is locked
                                       final deviceDoc = await db
                                           .collection('devices')
-                                          .doc(args.deviceId)
+                                          .doc(deviceId)
                                           .get();
                                       if (!deviceDoc.exists) {
                                         // show a dialog
@@ -480,7 +510,7 @@ class _PairingScreenState extends State<PairingScreen> {
                                       // update the device
                                       await db
                                           .collection('devices')
-                                          .doc(args.deviceId)
+                                          .doc(deviceId)
                                           .update({
                                         'locked': true,
                                         'activated': true,
@@ -496,7 +526,7 @@ class _PairingScreenState extends State<PairingScreen> {
                                           .collection('users')
                                           .doc(user.uid)
                                           .update({
-                                        'devices': FieldValue.arrayUnion([args.deviceId]),
+                                        'devices': FieldValue.arrayUnion([deviceId]),
                                       });
 
                                       setState(() {

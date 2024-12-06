@@ -63,7 +63,6 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
                 const Padding(
                   padding: EdgeInsets.only(top: 12, bottom: 24.0),
                 ),
-
                 Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: <Widget>[
@@ -119,7 +118,10 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
                       style: OutlinedButton.styleFrom(
                         backgroundColor: Colors.blue[900],
                         textStyle: const TextStyle(color: Colors.white),
-                        side: const BorderSide(color: Colors.white, width: 0.0,),
+                        side: const BorderSide(
+                          color: Colors.white,
+                          width: 0.0,
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -147,7 +149,8 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
                             height: 20,
                           ),
                           const Padding(padding: EdgeInsets.only(left: 8)),
-                          Text(AppLocalizations.of(context)!.continueWithGoogle),
+                          Text(
+                              AppLocalizations.of(context)!.continueWithGoogle),
                         ],
                       ),
                     ),

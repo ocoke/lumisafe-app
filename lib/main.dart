@@ -31,8 +31,6 @@ void main() async {
     GoogleProvider(clientId: dotenv.env['GOOGLE_PROVIDER_CLIENT_ID']!),
   ]);
 
-
-
   final notificationSettings =
       await FirebaseMessaging.instance.requestPermission(provisional: true);
   final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
@@ -45,7 +43,6 @@ void main() async {
   }).onError((err) {
     // Error getting token.
   });
-
 
   runApp(const MyApp());
 }
@@ -65,7 +62,8 @@ ThemeData _theme_builder() {
   baseTheme = baseTheme.copyWith(
     textTheme: baseTheme.textTheme.copyWith(
       bodyLarge: baseTheme.textTheme.bodyLarge?.copyWith(letterSpacing: -0.45),
-      bodyMedium: baseTheme.textTheme.bodyMedium?.copyWith(letterSpacing: -0.25),
+      bodyMedium:
+          baseTheme.textTheme.bodyMedium?.copyWith(letterSpacing: -0.25),
     ),
   );
   // if android use Inter font

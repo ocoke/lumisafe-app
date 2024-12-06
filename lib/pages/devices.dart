@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../types.dart';
 import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class DeviceScreen extends StatefulWidget {
   const DeviceScreen({super.key});
@@ -361,6 +362,179 @@ class _AddDeviceButtonSheetState extends State<AddDeviceButtonSheet> {
                             ),
                           ),
                         )),
+                ),
+              ],
+            ),
+            SizedBox(height: 20 + MediaQuery.of(context).viewInsets.bottom),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class AddDeviceFromIDButtonSheet extends StatefulWidget {
+  const AddDeviceFromIDButtonSheet({super.key});
+
+  @override
+  State<AddDeviceFromIDButtonSheet> createState() =>
+      _AddDeviceFromIDButtonSheet();
+}
+
+class _AddDeviceFromIDButtonSheet extends State<AddDeviceFromIDButtonSheet> {
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  bool continueButtonActive = false;
+
+  bool getContinueButtonState() {
+    return continueButtonActive;
+  }
+
+  String deviceID = "";
+
+  @override
+  Widget build(BuildContext context) {
+    void addDeviceHandler() async {
+      final regex = RegExp(
+        r'^[a-fA-F0-9]{8}-'
+        r'[a-fA-F0-9]{4}-'
+        r'4[a-fA-F0-9]{3}-'
+        r'[89abAB][a-fA-F0-9]{3}-'
+        r'[a-fA-F0-9]{12}$',
+      );
+
+      bool isValidFormat = regex.hasMatch(deviceID);
+
+      if (!isValidFormat) {
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              title: const Text('Invalid Device ID'),
+              content: const Text(
+                'The device ID you entered is not a valid Lumisafe device ID. Please check and try again.',
+              ),
+              actions: <Widget>[
+                TextButton(
+                  style: TextButton.styleFrom(
+                    textStyle: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  child: const Text('Close'),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    // showModalBottomSheet<void>(
+                    //   // isScrollControlled: true,
+                    //   useSafeArea: true,
+                    //   context: context,
+                    //   builder: (BuildContext context) {
+                    //     return const ScanQRButtonSheet();
+                    //   },
+                    //   isScrollControlled: true,
+                    // );
+                  },
+                ),
+              ],
+            );
+          },
+        );
+      }
+      Navigator.pushNamed(
+        context,
+        '/pairing',
+        arguments: PairingArguments(deviceID),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Theme.of(context).canvasColor,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(16),
+          topRight: Radius.circular(16),
+        ),
+      ),
+
+      // height 320 + keyboard
+      height: 320 + MediaQuery.of(context).viewInsets.bottom,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 16),
+            const Text(
+              "Add device from ID",
+              style: TextStyle(
+                fontSize: 24,
+                letterSpacing: -1,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              AppLocalizations.of(context)!.addDeviceDescription,
+              style: const TextStyle(
+                fontSize: 16,
+                letterSpacing: -0.5,
+                height: 1.2,
+                color: Color.fromRGBO(0, 0, 0, 0.7),
+              ),
+            ),
+            const SizedBox(height: 22),
+            const SizedBox(height: 16),
+            TextField(
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: 'Device ID',
+              ),
+              inputFormatters: [
+                UpperCaseTextFormatter(),
+                // FilteringTextInputFormatter.allow(RegExp(r'[a-fA-F0-9-]')),
+              ],
+              onChanged: (value) {
+                final regex = RegExp(
+                  r'^[a-fA-F0-9]{8}-'
+                  r'[a-fA-F0-9]{4}-'
+                  r'4[a-fA-F0-9]{3}-'
+                  r'[89abAB][a-fA-F0-9]{3}-'
+                  r'[a-fA-F0-9]{12}$',
+                );
+                print(regex.hasMatch(value));
+                setState(() {
+                  deviceID = value;
+                });
+                if (regex.hasMatch(value)) {
+                  // Show error message or handle invalid UUID format
+                  setState(() {
+                    continueButtonActive = true;
+                  });
+                } else {
+                  setState(() {
+                    continueButtonActive = false;
+                  });
+                }
+              },
+            ),
+            const SizedBox(height: 40),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              // padding: EdgeInsets.only(top: 16),
+              children: <Widget>[
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: Text(AppLocalizations.of(context)!.cancelBtn),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: getContinueButtonState() ? addDeviceHandler : null,
+                  child: Text(AppLocalizations.of(context)!.continueBtn),
+                  // Text(AppLocalizations.of(context)!.continueBtn),
                   // Text(AppLocalizations.of(context)!.continueBtn),
                 ),
               ],
@@ -387,8 +561,6 @@ final MobileScannerController scannerController = MobileScannerController(
 );
 
 StreamSubscription<Object?>? _subscription;
-
-
 
 class QRScannerState extends State<QRScanner> with WidgetsBindingObserver {
   Barcode? _barcode;
@@ -444,34 +616,37 @@ class QRScannerState extends State<QRScanner> with WidgetsBindingObserver {
           );
         } catch (e) {
           print('Invalid QR Code: $e');
-          showDialog(context: context, builder: (BuildContext context) {
-            return AlertDialog(
-              title: const Text('QR Code Can\'t be Recognized'),
-              content: const Text(
-                'The QR code you scanned is probably not a valid Lumisafe device QR code. Please try again.',
-              ),
-              actions: <Widget>[
-                TextButton(
-                  style: TextButton.styleFrom(
-                    textStyle: Theme.of(context).textTheme.labelLarge,
-                  ),
-                  child: const Text('Close'),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    // showModalBottomSheet<void>(
-                    //   // isScrollControlled: true,
-                    //   useSafeArea: true,
-                    //   context: context,
-                    //   builder: (BuildContext context) {
-                    //     return const ScanQRButtonSheet();
-                    //   },
-                    //   isScrollControlled: true,
-                    // );
-                  },
+          showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: const Text('QR Code Can\'t be Recognized'),
+                content: const Text(
+                  'The QR code you scanned is probably not a valid Lumisafe device QR code. Please try again.',
                 ),
-              ],
-            );
-          },);
+                actions: <Widget>[
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      textStyle: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    child: const Text('Close'),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      // showModalBottomSheet<void>(
+                      //   // isScrollControlled: true,
+                      //   useSafeArea: true,
+                      //   context: context,
+                      //   builder: (BuildContext context) {
+                      //     return const ScanQRButtonSheet();
+                      //   },
+                      //   isScrollControlled: true,
+                      // );
+                    },
+                  ),
+                ],
+              );
+            },
+          );
           return;
         }
       }
@@ -613,22 +788,200 @@ class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
                   child: QRScanner(),
                 ),
               ),
-              const SizedBox(height: 16),
-              TextButton(onPressed: () {
-                Navigator.pop(context);
-                showModalBottomSheet<void>(
-                  // isScrollControlled: true,
-                  useSafeArea: true,
-                  context: context,
-                  builder: (BuildContext context) {
-                    return const AddDeviceButtonSheet();
-                  },
-                  isScrollControlled: true,
-                );
-              }, child: const Text('Enter code')),
-              const SizedBox(height: 16,)
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      showModalBottomSheet<void>(
+                        // isScrollControlled: true,
+                        useSafeArea: true,
+                        context: context,
+                        builder: (BuildContext context) {
+                          return const AddDeviceButtonSheet();
+                        },
+                        isScrollControlled: true,
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.only(
+                          top: 6,
+                          bottom: 6,
+                          left: 6,
+                          right: 6), // Remove padding
+                      minimumSize:
+                          const Size(0, 0), // Remove the minimum button size
+                      tapTargetSize: MaterialTapTargetSize
+                          .shrinkWrap, // Shrink the tap target size
+                    ),
+                    child: const Text('Enter one-time code'),
+                  ),
+                  const SizedBox(width: 1),
+                  const Text("or"),
+                  const SizedBox(width: 1),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      showModalBottomSheet<void>(
+                        // isScrollControlled: true,
+                        useSafeArea: true,
+                        context: context,
+                        builder: (BuildContext context) {
+                          return const AddDeviceFromIDButtonSheet();
+                        },
+                        isScrollControlled: true,
+                      );
+                    },
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.only(
+                          top: 6,
+                          bottom: 6,
+                          left: 6,
+                          right: 6), // Remove padding
+                      minimumSize:
+                          const Size(0, 0), // Remove the minimum button size
+                      tapTargetSize: MaterialTapTargetSize
+                          .shrinkWrap, // Shrink the tap target size
+                    ),
+                    child: const Text('Enter device ID'),
+                  ),
+                ],
+              ),
+              const SizedBox(
+                height: 16,
+              )
             ],
           )),
+    );
+  }
+}
+
+// create a widget that fetch the firebase data of the user
+
+class DeviceList extends StatefulWidget {
+  const DeviceList({super.key});
+
+  @override
+  State<DeviceList> createState() => _DeviceListState();
+}
+
+class _DeviceListState extends State<DeviceList> {
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  final db = FirebaseFirestore.instance;
+  final SharedPreferencesAsync asyncPrefs = SharedPreferencesAsync();
+
+  bool isLoading = true;
+  List deviceList = [];
+
+  @override
+  Widget build(BuildContext context) {
+    Future.delayed(Duration.zero, () async {
+      // fetch firebase database
+      final FirebaseAuth auth = FirebaseAuth.instance;
+      final user = auth.currentUser;
+      if (user == null) {
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
+      // get the user's uid
+      final uid = user.uid;
+      final userRef = db.collection('users').doc(uid);
+      final userDoc = await userRef.get();
+      if (!userDoc.exists) {
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
+      final userData = userDoc.data();
+      if (userData == null) {
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
+      final deviceList = userData['devices'];
+      if (deviceList == null) {
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
+      for (var device in deviceList) {
+        final String? deviceRefLocal =
+            await asyncPrefs.getString('deviceRefCache-' + device);
+        if (deviceRefLocal == null) {
+          final deviceRef = db.collection('devices').doc(device);
+          final deviceDoc = await deviceRef.get();
+          if (!deviceDoc.exists) {
+            continue;
+          }
+          final deviceData = deviceDoc.data();
+          if (deviceData == null) {
+            continue;
+          }
+          this.deviceList.add(deviceData);
+          // Convert Timestamp fields to ISO strings before storing
+          final encodableData = Map<String, dynamic>.from(deviceData)
+            ..updateAll((key, value) =>
+                value is Timestamp ? value.toDate().toIso8601String() : value);
+          await asyncPrefs.setString(
+              'deviceRefCache-$device', jsonEncode(encodableData));
+        } else {
+          var decodedData = jsonDecode(deviceRefLocal);
+          // Convert ISO string dates back to Timestamps
+          decodedData = Map<String, dynamic>.from(decodedData)
+            ..updateAll((key, value) {
+              if (value is String && DateTime.tryParse(value) != null) {
+                return Timestamp.fromDate(DateTime.parse(value));
+              }
+              return value;
+            });
+          this.deviceList.add(decodedData);
+        }
+      }
+      print(this.deviceList);
+    });
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Theme.of(context).canvasColor,
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(16),
+          topRight: Radius.circular(16),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 16, bottom: 16, left: 8, right: 8),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var device in deviceList)
+              Card.filled(
+                clipBehavior: Clip.hardEdge,
+                child: InkWell(
+                  child: ListTile(
+                    title: Text(device['name'] ?? 'Unnamed Device'),
+                    subtitle: Text('${device['deviceId']}'),
+                    trailing: const Icon(Icons.more_vert),
+                  ),
+                  onTap: () {
+                    // Navigate to device details
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -644,19 +997,26 @@ class _DeviceScreenState extends State<DeviceScreen> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Title(
-            color: Colors.black,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 32),
-              child: Text(
-                AppLocalizations.of(context)!.devices,
-                style: const TextStyle(
-                    fontSize: 45, letterSpacing: -2, height: 1.2),
-              ),
-            ),
-          ),
-        ),
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Title(
+                  color: Colors.black,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 32),
+                    child: Text(
+                      AppLocalizations.of(context)!.devices,
+                      style: const TextStyle(
+                          fontSize: 45, letterSpacing: -2, height: 1.2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const DeviceList(),
+              ],
+            )),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
