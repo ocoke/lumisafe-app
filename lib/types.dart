@@ -15,11 +15,10 @@ class OTPData {
     required this.created_at,
   });
 
-
   factory OTPData.fromFirestore(
-      DocumentSnapshot<Map<String, dynamic>> snapshot,
-      SnapshotOptions? options,
-      ) {
+    DocumentSnapshot<Map<String, dynamic>> snapshot,
+    SnapshotOptions? options,
+  ) {
     final data = snapshot.data();
     return OTPData(
       userId: data!['userId'],
@@ -39,10 +38,15 @@ class OTPData {
       'created_at': created_at,
     };
   }
-
 }
 
 class PairingArguments {
   final String deviceId;
   PairingArguments(this.deviceId);
+}
+
+class DetailArguments {
+  final String deviceId;
+  final String deviceName;
+  DetailArguments(this.deviceId, this.deviceName);
 }
