@@ -815,10 +815,10 @@ class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
                       tapTargetSize: MaterialTapTargetSize
                           .shrinkWrap, // Shrink the tap target size
                     ),
-                    child: const Text('Enter one-time code'),
+                    child: Text(AppLocalizations.of(context)!.enterOneTimeCode),
                   ),
                   const SizedBox(width: 1),
-                  const Text("or"),
+                  Text(AppLocalizations.of(context)!.or),
                   const SizedBox(width: 1),
                   TextButton(
                     onPressed: () {
@@ -844,7 +844,7 @@ class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
                       tapTargetSize: MaterialTapTargetSize
                           .shrinkWrap, // Shrink the tap target size
                     ),
-                    child: const Text('Enter device ID'),
+                    child: Text(AppLocalizations.of(context)!.enterDeviceID),
                   ),
                 ],
               ),
@@ -1011,6 +1011,122 @@ class _DeviceListState extends State<DeviceList> {
   }
 }
 
+class AddDeviceSelectSheet extends StatefulWidget {
+  const AddDeviceSelectSheet({super.key});
+
+  @override
+  State<AddDeviceSelectSheet> createState() => _AddDeviceSelectSheet();
+}
+
+class _AddDeviceSelectSheet extends State<AddDeviceSelectSheet> {
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Theme.of(context).canvasColor,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(16),
+            topRight: Radius.circular(16),
+          ),
+        ),
+
+        // height 320 + keyboard
+        height: 420 + MediaQuery.of(context).viewInsets.bottom,
+        child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                Text(
+                  AppLocalizations.of(context)!.chooseConnectionMethod,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    letterSpacing: -1,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  AppLocalizations.of(context)!.chooseConnectionMethodForDevice,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    letterSpacing: -0.5,
+                    height: 1.2,
+                    color: Color.fromRGBO(0, 0, 0, 0.7),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Column(
+                  children: [
+                    // 2 cards, one for ethernet and one for wifi
+                    Card.filled(
+                      clipBehavior: Clip.hardEdge,
+                      child: InkWell(
+                          onTap: () {
+                            Navigator.pop(context);
+                            Navigator.pushNamed(
+                              context,
+                              '/setup',
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 3),
+                            child: ListTile(
+                              title: Text(AppLocalizations.of(context)!.wifi),
+                              subtitle: Text(
+                                AppLocalizations.of(context)!.deviceWillUseWiFi,
+                                style: const TextStyle(
+                                  height: 1.2,
+                                ),
+                              ),
+                              leading: const Icon(Icons.wifi),
+                            ),
+                          )),
+                    ),
+                    Card.filled(
+                      clipBehavior: Clip.hardEdge,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.pop(context);
+                          showModalBottomSheet<void>(
+                            // isScrollControlled: true,
+                            useSafeArea: true,
+                            context: context,
+                            builder: (BuildContext context) {
+                              return const ScanQRButtonSheet();
+                            },
+                            isScrollControlled: true,
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 3),
+                          child: ListTile(
+                            title: Text(AppLocalizations.of(context)!.ethernet),
+                            subtitle: Text(
+                              AppLocalizations.of(context)!.deviceWillUseEthernet,
+                              style: const TextStyle(
+                                height: 1.2,
+                              ),
+                            ),
+                            leading: const Icon(Icons.settings_ethernet),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              ],
+            )));
+  }
+}
+
 class _DeviceScreenState extends State<DeviceScreen> {
   @override
   void initState() {
@@ -1050,7 +1166,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
             useSafeArea: true,
             context: context,
             builder: (BuildContext context) {
-              return const ScanQRButtonSheet();
+              return const AddDeviceSelectSheet();
             },
             isScrollControlled: true,
           );

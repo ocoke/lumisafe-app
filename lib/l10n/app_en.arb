@@ -20,15 +20,15 @@
         "description": "The title of the home page / label of the navigation bar"
     },
   "confirmBtn": "Confirm",
-    "@confirm": {
+    "@confirmBtn": {
         "description": "The title of the confirm button"
     },
   "continueBtn": "Continue",
-    "@continue": {
+    "@continueBtn": {
         "description": "The title of the continue button"
     },
   "cancelBtn": "Cancel",
-    "@cancel": {
+    "@cancelBtn": {
         "description": "The title of the cancel button"
     },
   "addADevice": "Add a device",
@@ -98,5 +98,153 @@
   "addADevicefromQRDescription": "Scan the device QR code to add a device.",
     "@addADevicefromQRDescription": {
         "description": "The instruction of adding a device from QR code"
+    },
+  "chooseConnectionMethod": "Choose the connection method",
+    "@chooseConnectionMethod": {
+        "description": "The title of the choose a device page"
+    },
+  "setupWithWifi": "Setup with Wi-Fi",
+    "@setupWithWifi": {
+        "description": "The title of the setup with Wi-Fi button"
+    },
+  "pleaseWait": "Please wait...",
+    "@pleaseWait": {
+        "description": "The message indicating that the user should wait"
+    },
+  "userNotVerified": "The user is not verified",
+    "@userNotVerified": {
+        "description": "The message indicating that the user is not verified"
+    },
+  "signInOrVerifyToContinue": "Please sign in or verify your account to continue.",
+    "@signInOrVerifyToContinue": {
+        "description": "The message indicating that the user should sign in or verify the account to continue"
+    },
+  "deviceNotFound": "Device not found",
+    "@deviceNotFound": {
+        "description": "The message indicating that the device is not found"
+    },
+  "devicePairNotExist": "The device you are trying to pair with does not exist.",
+    "@devicePairNotExist": {
+        "description": "The message indicating that the device the user is trying to pair with does not exist"
+    },
+  "closeBtn": "Close",
+    "@closeBtn": {
+        "description": "The title of the close button"
+    },
+  "error": "Error",
+    "@error": {
+        "description": "The title of the error message"
+    },
+  "unableToFetchDevice": "Unable to fetch device status. Please check your permissions and try again.",
+    "@unableToFetchDevice": {
+        "description": "The message indicating that the app is unable to fetch the device status"
+    },
+  "deviceAlreadyPaired": "Device is paired with another user",
+    "@deviceAlreadyPaired": {
+        "description": "The message indicating that the device is paired with another user"
+    },
+  "pairWithNewDevice": "Pair with the new Lumisafe device",
+    "@pairWithNewDevice": {
+        "description": "The title of the pair with new device page"
+    },
+  "deviceAlreadyPairedDescription": "This device is already paired with another user. To proceed, please contact the current owner to unpair it. \n\nIf you’re the owner, navigate to Device > [Device ID] > Settings > Delete to unpair. For assistance or if this is an error, please contact support at support@lumisafe.app.",
+    "@deviceAlreadyPairedDescription": {
+        "description": "The instruction of unpairing the device"
+    },
+  "deviceID": "Device ID",
+    "@deviceID": {
+        "description": "The title of the device ID"
+    },
+  "deviceName": "Device Name",
+    "@deviceName": {
+        "description": "The title of the device name"
+    },
+  "location": "Location",
+    "@location": {
+        "description": "The title of the location"
+    },
+  "addNewLocation": "Add new location",
+    "@addNewLocation": {
+        "description": "The title of the add new location button"
+    },
+  "locationName": "Location Name",
+    "@locationName": {
+        "description": "The title of the location name"
+    },
+  "locationHasBeenAdded": "The location {locationName} has been added.",
+    "@locationHasBeenAdded": {
+        "description": "The message indicating that the location has been added",
+      "placeholders": {
+        "locationName": {
+          "type": "String",
+          "example": "Living Room"
+        }
+      }
+    },
+  "locationAlreadyExist": "The location {locationName} already exists.",
+    "@locationAlreadyExist": {
+        "description": "The message indicating that the location already exists",
+      "placeholders": {
+        "locationName": {
+          "type": "String",
+          "example": "Living Room"
+        }
+      }
+    },
+  "addBtn": "Add",
+    "@addBtn": {
+        "description": "The title of the add button"
+    },
+  "failedToPairDevice": "Failed to pair the device. Please check your permissions and try again.",
+    "@failedToPairDevice": {
+        "description": "The message indicating that the app is failed to pair the device"
+    },
+  "chooseConnectionMethodForDevice": "Choose the connection method for the device",
+    "@chooseConnectionMethodForDevice": {
+        "description": "The title of the choose connection method page"
+    },
+  "wifi": "Wi-Fi",
+    "@wifi": {
+        "description": "The title of the Wi-Fi connection method"
+    },
+  "ethernet": "Ethernet",
+    "@ethernet": {
+        "description": "The title of the Ethernet connection method"
+    },
+  "deviceWillUseWiFi": "The device would use Wi-Fi to connect to the network. For the device that has not connected to the network.",
+    "@deviceWillUseWiFi": {
+        "description": "The message indicating that the device would use Wi-Fi to connect to the network"
+    },
+  "deviceWillUseEthernet": "The device would use Ethernet to connect to the network. For the device which is already connected via Ethernet.",
+    "@deviceWillUseEthernet": {
+        "description": "The message indicating that the device would use Ethernet to connect to the network"
+    },
+  "enterOneTimeCode": "Enter one-time code",
+    "@enterOneTimeCode": {
+        "description": "The title of the enter one-time code page"
+    },
+  "enterDeviceID": "Enter device ID",
+    "@enterDeviceID": {
+        "description": "The title of the enter device ID page"
+    },
+  "or": "or",
+    "@or": {
+        "description": "The conjunction word"
+    },
+  "name": "Name",
+    "@name": {
+        "description": "The title of the device name field"
+    },
+  "status": "Status",
+    "@status": {
+        "description": "The title of the device status field"
+    },
+  "uptime": "Uptime",
+    "@uptime": {
+        "description": "The title of the device uptime field"
+    },
+  "recentActivities": "Recent activities",
+    "@recentActivities": {
+        "description": "The title of the recent activities section"
     }
 }

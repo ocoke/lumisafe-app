@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../types.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class PairingScreen extends StatefulWidget {
   const PairingScreen({super.key});
@@ -53,9 +54,9 @@ class _PairingScreenState extends State<PairingScreen> {
           showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text("The user is not verified"),
-              content: const Text(
-                  "Please sign in or verify your account to continue."),
+              title: Text(AppLocalizations.of(context)!.userNotVerified),
+              content: Text(
+                  AppLocalizations.of(context)!.signInOrVerifyToContinue),
               actions: [
                 TextButton(
                   onPressed: () {
@@ -110,16 +111,16 @@ class _PairingScreenState extends State<PairingScreen> {
               context: context,
               builder: (context) {
                 return AlertDialog(
-                  title: const Text(
-                      "Device not found"),
-                  content: const Text(
-                      "The device you are trying to pair with does not exist."),
+                  title: Text(
+                      AppLocalizations.of(context)!.deviceNotFound),
+                  content: Text(
+                      AppLocalizations.of(context)!.devicePairNotExist),
                   actions: [
                     TextButton(
                       onPressed: () {
                         Navigator.of(context).pop();
                       },
-                      child: const Text("OK"),
+                      child: Text(AppLocalizations.of(context)!.closeBtn),
                     ),
                   ],
                 );
@@ -137,9 +138,8 @@ class _PairingScreenState extends State<PairingScreen> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text("Error"),
-            content: const Text(
-                "Unable to fetch device status. Please check your permissions and try again."),
+            title: Text(AppLocalizations.of(context)!.error),
+            content: Text(AppLocalizations.of(context)!.unableToFetchDevice),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
@@ -183,8 +183,8 @@ class _PairingScreenState extends State<PairingScreen> {
                       padding: const EdgeInsets.only(top: 32),
                       child: Text(
                         isDeviceLocked
-                            ? "Device is paired with another user"
-                            : "Pair with the new Lumisafe device",
+                            ? AppLocalizations.of(context)!.deviceAlreadyPaired
+                            : AppLocalizations.of(context)!.pairWithNewDevice,
                         style: const TextStyle(
                             fontSize: 45, letterSpacing: -2.5, height: 1.1),
                       ),
@@ -197,10 +197,10 @@ class _PairingScreenState extends State<PairingScreen> {
                   Builder(
                     builder: (context) {
                       if (isDeviceStatusLoading) {
-                        return const Padding(
-                            padding: EdgeInsets.only(top: 8, bottom: 8),
+                        return Padding(
+                            padding: const EdgeInsets.only(top: 8, bottom: 8),
                             child: LinearProgressIndicator(
-                              semanticsLabel: 'Please wait...',
+                              semanticsLabel: AppLocalizations.of(context)!.pleaseWait,
                             ));
                       } else {
                         return const SizedBox.shrink();
@@ -213,10 +213,10 @@ class _PairingScreenState extends State<PairingScreen> {
                       if (isDeviceLocked) {
                         return Column(
                           children: [
-                            const Text(
-                              "This device is already paired with another user. To proceed, please contact the current owner to unpair it. \n\nIf you’re the owner, navigate to Device > [Device ID] > Settings > Delete to unpair. For assistance or if this is an error, please contact support at support@lumisafe.app.",
+                            Text(
+                              AppLocalizations.of(context)!.deviceAlreadyPairedDescription,
                               style:
-                                  TextStyle(color: Colors.black, fontSize: 16),
+                                  const TextStyle(color: Colors.black, fontSize: 16),
                             ),
                             const SizedBox(
                               height: 36,
@@ -228,7 +228,7 @@ class _PairingScreenState extends State<PairingScreen> {
                                     onPressed: () {
                                       Navigator.pop(context);
                                     },
-                                    child: const Text("Close")),
+                                    child: Text(AppLocalizations.of(context)!.closeBtn)),
                               ],
                             )
                           ],
@@ -240,9 +240,9 @@ class _PairingScreenState extends State<PairingScreen> {
                               height: 24,
                             ),
                             TextField(
-                              decoration: const InputDecoration(
-                                border: OutlineInputBorder(),
-                                labelText: 'Device ID',
+                              decoration: InputDecoration(
+                                border: const OutlineInputBorder(),
+                                labelText: AppLocalizations.of(context)!.deviceID,
                               ),
                               // disabled is true by default
                               enabled: false,
@@ -254,9 +254,9 @@ class _PairingScreenState extends State<PairingScreen> {
                               height: 16,
                             ),
                             TextField(
-                              decoration: const InputDecoration(
-                                border: OutlineInputBorder(),
-                                labelText: 'Device Name',
+                              decoration: InputDecoration(
+                                border: const OutlineInputBorder(),
+                                labelText: AppLocalizations.of(context)!.deviceName,
                               ),
                               // disabled is true by default
                               enabled: isDeviceStatusLoading ? false : true,
@@ -280,9 +280,9 @@ class _PairingScreenState extends State<PairingScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     DropdownButtonFormField<String>(
-                                      decoration: const InputDecoration(
-                                        border: OutlineInputBorder(),
-                                        labelText: 'Location',
+                                      decoration: InputDecoration(
+                                        border: const OutlineInputBorder(),
+                                        labelText: AppLocalizations.of(context)!.location,
                                       ),
                                       items: [
                                         ...locations.map((location) {
@@ -291,10 +291,10 @@ class _PairingScreenState extends State<PairingScreen> {
                                             child: Text(location),
                                           );
                                         }),
-                                        const DropdownMenuItem(
+                                        DropdownMenuItem(
                                             value: "@add_new_location",
                                             child: Text(
-                                              "Add new location",
+                                              AppLocalizations.of(context)!.addNewLocation,
                                             ))
                                       ],
                                       value: selectedLocation,
@@ -304,17 +304,17 @@ class _PairingScreenState extends State<PairingScreen> {
                                               context: context,
                                               builder: (context) {
                                                 return AlertDialog(
-                                                  title: const Text(
-                                                      "Add new location"),
+                                                  title: Text(
+                                                      AppLocalizations.of(context)!.addNewLocation),
                                                   content: TextField(
                                                     controller:
                                                         newLocationController,
                                                     decoration:
-                                                        const InputDecoration(
+                                                         InputDecoration(
                                                       border:
-                                                          OutlineInputBorder(),
+                                                          const OutlineInputBorder(),
                                                       labelText:
-                                                          'Location Name',
+                                                      AppLocalizations.of(context)!.locationName,
                                                     ),
                                                   ),
                                                   actions: [
@@ -324,7 +324,7 @@ class _PairingScreenState extends State<PairingScreen> {
                                                             .pop();
                                                       },
                                                       child:
-                                                          const Text("Cancel"),
+                                                      Text(AppLocalizations.of(context)!.cancelBtn),
                                                     ),
                                                     TextButton(
                                                       onPressed: () {
@@ -370,7 +370,7 @@ class _PairingScreenState extends State<PairingScreen> {
                                                                   .showSnackBar(
                                                                       SnackBar(
                                                                 content: Text(
-                                                                    "Location $selectedLocation has been added."),
+                                                                    AppLocalizations.of(context)!.locationHasBeenAdded(selectedLocation!)),
                                                               ));
                                                             });
 
@@ -386,8 +386,8 @@ class _PairingScreenState extends State<PairingScreen> {
                                                               .showSnackBar(
                                                                   SnackBar(
                                                             content: Text(
-                                                                "Location ${newLocationController.text} already exists."),
-                                                          ));
+                                                                AppLocalizations.of(context)!.locationAlreadyExist(newLocationController.text),
+                                                          )));
                                                           selectedLocation =
                                                               newLocationController
                                                                   .text;
@@ -397,7 +397,7 @@ class _PairingScreenState extends State<PairingScreen> {
                                                         Navigator.of(context)
                                                             .pop();
                                                       },
-                                                      child: const Text("Add"),
+                                                      child: Text(AppLocalizations.of(context)!.addBtn),
                                                     ),
                                                   ],
                                                 );
@@ -428,7 +428,7 @@ class _PairingScreenState extends State<PairingScreen> {
                               children: <Widget>[
                                 OutlinedButton(
                                     onPressed: () => {Navigator.pop(context)},
-                                    child: const Text("Cancel")),
+                                    child: Text(AppLocalizations.of(context)!.cancelBtn)),
                                 const SizedBox(width: 8),
                                 FilledButton(
                                   onPressed: () async {
@@ -448,16 +448,16 @@ class _PairingScreenState extends State<PairingScreen> {
                                           context: context,
                                           builder: (context) {
                                             return AlertDialog(
-                                              title: const Text(
-                                                  "Device not found"),
-                                              content: const Text(
-                                                  "The device you are trying to pair with does not exist."),
+                                              title: Text(
+                                                  AppLocalizations.of(context)!.deviceNotFound),
+                                              content: Text(
+                                                  AppLocalizations.of(context)!.devicePairNotExist),
                                               actions: [
                                                 TextButton(
                                                   onPressed: () {
                                                     Navigator.of(context).pop();
                                                   },
-                                                  child: const Text("OK"),
+                                                  child: Text(AppLocalizations.of(context)!.closeBtn),
                                                 ),
                                               ],
                                             );
@@ -476,16 +476,16 @@ class _PairingScreenState extends State<PairingScreen> {
                                           context: context,
                                           builder: (context) {
                                             return AlertDialog(
-                                              title: const Text(
-                                                  "The user is not verified"),
-                                              content: const Text(
-                                                  "Please sign in or verify your account to continue."),
+                                              title: Text(
+                                                  AppLocalizations.of(context)!.userNotVerified),
+                                              content: Text(
+                                                  AppLocalizations.of(context)!.signInOrVerifyToContinue),
                                               actions: [
                                                 TextButton(
                                                   onPressed: () {
                                                     Navigator.of(context).pop();
                                                   },
-                                                  child: const Text("OK"),
+                                                  child: Text(AppLocalizations.of(context)!.closeBtn),
                                                 ),
                                               ],
                                             );
@@ -539,13 +539,13 @@ class _PairingScreenState extends State<PairingScreen> {
                                       showDialog(
                                         context: context,
                                         builder: (context) => AlertDialog(
-                                          title: const Text("Error"),
-                                          content: const Text(
-                                              "Failed to pair the device. Please check your permissions and try again."),
+                                          title: Text(AppLocalizations.of(context)!.error),
+                                          content: Text(
+                                              AppLocalizations.of(context)!.failedToPairDevice),
                                           actions: [
                                             TextButton(
                                               onPressed: () => Navigator.of(context).pop(),
-                                              child: const Text("OK"),
+                                              child: Text(AppLocalizations.of(context)!.closeBtn),
                                             ),
                                           ],
                                         ),
@@ -575,7 +575,7 @@ class _PairingScreenState extends State<PairingScreen> {
                                     // );
                                     if (context.mounted) Navigator.pop(context);
                                   },
-                                  child: const Text("Continue"),
+                                  child: Text(AppLocalizations.of(context)!.continueBtn),
                                 ),
                               ],
                             )

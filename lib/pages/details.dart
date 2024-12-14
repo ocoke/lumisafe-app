@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../types.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class DetailScreen extends StatefulWidget {
   const DetailScreen({super.key});
@@ -54,15 +55,15 @@ class _DetailScreenState extends State<DetailScreen> {
           showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text("The user is not verified"),
-              content: const Text(
-                  "Please sign in or verify your account to continue."),
+              title: Text(AppLocalizations.of(context)!.userNotVerified),
+              content: Text(
+                  AppLocalizations.of(context)!.signInOrVerifyToContinue),
               actions: [
                 TextButton(
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
-                  child: const Text("OK"),
+                  child: Text(AppLocalizations.of(context)!.closeBtn),
                 ),
               ],
             ),
@@ -113,14 +114,14 @@ class _DetailScreenState extends State<DetailScreen> {
             context: context,
             builder: (context) {
               return AlertDialog(
-                title: const Text("Device not found"),
-                content: const Text("The device does not exist."),
+                title: Text(AppLocalizations.of(context)!.deviceNotFound),
+                content: Text(AppLocalizations.of(context)!.devicePairNotExist),
                 actions: [
                   TextButton(
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
-                    child: const Text("OK"),
+                    child: Text(AppLocalizations.of(context)!.closeBtn),
                   ),
                 ],
               );
@@ -137,13 +138,13 @@ class _DetailScreenState extends State<DetailScreen> {
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text("Error"),
-            content: const Text(
-                "Unable to fetch device status. Please check your permissions and try again."),
+            title: Text(AppLocalizations.of(context)!.error),
+            content: Text(
+                AppLocalizations.of(context)!.unableToFetchDevice),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text("OK"),
+                child: Text(AppLocalizations.of(context)!.closeBtn),
               ),
             ],
           ),
@@ -215,8 +216,8 @@ class _DetailScreenState extends State<DetailScreen> {
                               onTap: () {},
                               child: Column(children: <Widget>[
                                 ListTile(
-                                  leading: const Text("Name",
-                                      style: TextStyle(
+                                  leading: Text(AppLocalizations.of(context)!.name,
+                                      style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: -0.5,
@@ -240,8 +241,8 @@ class _DetailScreenState extends State<DetailScreen> {
                               onTap: () {},
                               child: Column(children: <Widget>[
                                 ListTile(
-                                  leading: const Text("Location",
-                                      style: TextStyle(
+                                  leading: Text(AppLocalizations.of(context)!.location,
+                                      style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: -0.5,
@@ -265,8 +266,8 @@ class _DetailScreenState extends State<DetailScreen> {
                               onTap: () {},
                               child: Column(children: <Widget>[
                                 ListTile(
-                                  leading: const Text("Status",
-                                      style: TextStyle(
+                                  leading: Text(AppLocalizations.of(context)!.status,
+                                      style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: -0.5,
@@ -290,8 +291,8 @@ class _DetailScreenState extends State<DetailScreen> {
                               onTap: () {},
                               child: Column(children: <Widget>[
                                 ListTile(
-                                  leading: const Text("Uptime",
-                                      style: TextStyle(
+                                  leading: Text(AppLocalizations.of(context)!.uptime,
+                                      style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: -0.5,
@@ -314,20 +315,20 @@ class _DetailScreenState extends State<DetailScreen> {
                             clipBehavior: Clip.hardEdge,
                             child: InkWell(
                               onTap: () {},
-                              child: const Column(children: <Widget>[
+                              child: Column(children: <Widget>[
                                 ListTile(
                                   // minTileHeight: 120,
                                   titleAlignment: ListTileTitleAlignment.top,
-                                  title: const Text("Recent Activities",
-                                      style: TextStyle(
+                                  title: Text(AppLocalizations.of(context)!.recentActivities,
+                                      style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: -0.5,
                                       )),
                                 ),
                                 Card.filled(
-                                  child: const Text("a"),
-                                )
+                                    // child: Text("a"),
+                                    )
                               ]),
                             ),
                           ),
@@ -341,10 +342,10 @@ class _DetailScreenState extends State<DetailScreen> {
                   Builder(
                     builder: (context) {
                       if (isDeviceStatusLoading) {
-                        return const Padding(
-                            padding: EdgeInsets.only(top: 8, bottom: 8),
+                        return Padding(
+                            padding: const EdgeInsets.only(top: 8, bottom: 8),
                             child: LinearProgressIndicator(
-                              semanticsLabel: 'Please wait...',
+                              semanticsLabel: AppLocalizations.of(context)!.pleaseWait,
                             ));
                       } else {
                         return const SizedBox.shrink();

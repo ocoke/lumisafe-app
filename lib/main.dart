@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_project/pages/pairing.dart';
 import 'package:flutter_project/pages/signin.dart';
 import 'package:flutter_project/pages/details.dart';
+import 'package:flutter_project/pages/setup.dart';
 
 // Pages
 import 'pages/dashboard.dart';
@@ -104,6 +105,7 @@ class _MyAppState extends State<MyApp> {
         '/dashboard': (context) => const DashboardScreen(),
         '/pairing': (context) => const PairingScreen(),
         '/details': (context) => const DetailScreen(),
+        '/setup': (context) => const SetupScreen(),
       },
       home: const HomePg(),
     );
