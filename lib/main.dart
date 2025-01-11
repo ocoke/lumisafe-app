@@ -23,6 +23,8 @@ import 'dart:io' show Platform;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
+import 'package:flutter/services.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
@@ -56,10 +58,12 @@ class MyApp extends StatefulWidget {
   _MyAppState createState() => _MyAppState();
 }
 
-ThemeData _theme_builder() {
+ThemeData _theme_builder(brightness) {
   var baseTheme = ThemeData(
+    // brightness: ColorScheme.dark().brightness,
     useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+    colorScheme:
+        ColorScheme.fromSeed(seedColor: Colors.blue, brightness: brightness),
   );
   baseTheme = baseTheme.copyWith(
     textTheme: baseTheme.textTheme.copyWith(
@@ -84,7 +88,14 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     print(AppLocalizations.of(context));
     return MaterialApp(
-      theme: _theme_builder(),
+      theme: _theme_builder(Brightness.light),
+      darkTheme: _theme_builder(Brightness.dark),
+      // accentColor: Colors.blueAccent,
+      // colorScheme: _theme_builder().colorScheme.copyWith(
+      //       primary: Colors.blue,
+      //       secondary: Colors.blue,
+      //     ),
+      themeMode: ThemeMode.system,
       localizationsDelegates: [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
@@ -130,6 +141,7 @@ class _HomePgState extends State<HomePg> {
         // indicatorColor: Colors.amber,
         selectedIndex: currentPageIndex,
         onDestinationSelected: (int index) {
+          HapticFeedback.lightImpact();
           setState(() {
             currentPageIndex = index;
           });

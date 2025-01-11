@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../types.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter/services.dart';
 
 class DetailScreen extends StatefulWidget {
   const DetailScreen({super.key});
@@ -213,7 +214,7 @@ class _DetailScreenState extends State<DetailScreen> {
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
                             child: InkWell(
-                              onTap: () {},
+                              onTap: () { HapticFeedback.lightImpact(); },
                               child: Column(children: <Widget>[
                                 ListTile(
                                   leading: Text(AppLocalizations.of(context)!.name,
@@ -238,7 +239,7 @@ class _DetailScreenState extends State<DetailScreen> {
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
                             child: InkWell(
-                              onTap: () {},
+                              onTap: () { HapticFeedback.lightImpact(); },
                               child: Column(children: <Widget>[
                                 ListTile(
                                   leading: Text(AppLocalizations.of(context)!.location,
@@ -263,7 +264,7 @@ class _DetailScreenState extends State<DetailScreen> {
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
                             child: InkWell(
-                              onTap: () {},
+                              onTap: () { HapticFeedback.lightImpact(); },
                               child: Column(children: <Widget>[
                                 ListTile(
                                   leading: Text(AppLocalizations.of(context)!.status,
@@ -288,7 +289,7 @@ class _DetailScreenState extends State<DetailScreen> {
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
                             child: InkWell(
-                              onTap: () {},
+                              onTap: () { HapticFeedback.lightImpact(); },
                               child: Column(children: <Widget>[
                                 ListTile(
                                   leading: Text(AppLocalizations.of(context)!.uptime,
@@ -314,7 +315,7 @@ class _DetailScreenState extends State<DetailScreen> {
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
                             child: InkWell(
-                              onTap: () {},
+                              onTap: () { HapticFeedback.lightImpact(); },
                               child: Column(children: <Widget>[
                                 ListTile(
                                   // minTileHeight: 120,

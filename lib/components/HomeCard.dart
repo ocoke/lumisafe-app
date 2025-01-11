@@ -32,8 +32,9 @@ class HomeCard extends StatelessWidget {
           ),
           child: InkWell(
             onTap: () {
-              HapticFeedback.lightImpact();
+              HapticFeedback.mediumImpact();
               onPressed();
+
             },
             child: Padding(
               padding: EdgeInsets.all(16),

@@ -11,6 +11,7 @@ import '../types.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lumisafe_app/components/DeviceList.dart';
+import 'package:flutter/services.dart';
 
 class DeviceScreen extends StatefulWidget {
   const DeviceScreen({super.key});
@@ -317,11 +318,11 @@ class _AddDeviceButtonSheetState extends State<AddDeviceButtonSheet> {
             const SizedBox(height: 16),
             Text(
               AppLocalizations.of(context)!.addDeviceDescription,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 letterSpacing: -0.5,
                 height: 1.2,
-                color: Color.fromRGBO(0, 0, 0, 0.7),
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
               ),
             ),
             const SizedBox(height: 22),
@@ -478,11 +479,11 @@ class _AddDeviceFromIDButtonSheet extends State<AddDeviceFromIDButtonSheet> {
             const SizedBox(height: 16),
             Text(
               AppLocalizations.of(context)!.addDeviceDescription,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 letterSpacing: -0.5,
                 height: 1.2,
-                color: Color.fromRGBO(0, 0, 0, 0.7),
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
               ),
             ),
             const SizedBox(height: 22),
@@ -774,11 +775,12 @@ class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
               const SizedBox(height: 12),
               Text(
                 AppLocalizations.of(context)!.addADevicefromQRDescription,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   letterSpacing: -0.5,
                   height: 1.2,
-                  color: Color.fromRGBO(0, 0, 0, 0.7),
+                  color:
+                      Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
                 ),
               ),
               const SizedBox(height: 32),
@@ -1103,22 +1105,27 @@ class _AddDeviceSelectSheet extends State<AddDeviceSelectSheet> {
                 const SizedBox(height: 12),
                 Text(
                   AppLocalizations.of(context)!.chooseConnectionMethodForDevice,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     letterSpacing: -0.5,
                     height: 1.2,
-                    color: Color.fromRGBO(0, 0, 0, 0.7),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withOpacity(0.7),
                   ),
                 ),
                 const SizedBox(height: 24),
                 Column(
                   children: [
                     // 2 cards, one for ethernet and one for wifi
-                    Card.filled(
+                    Card(
+                      elevation: 0,
                       clipBehavior: Clip.hardEdge,
                       child: InkWell(
                           onTap: () {
                             Navigator.pop(context);
+                            HapticFeedback.lightImpact();
                             Navigator.pushNamed(
                               context,
                               '/setup',
@@ -1127,7 +1134,9 @@ class _AddDeviceSelectSheet extends State<AddDeviceSelectSheet> {
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 3),
                             child: ListTile(
-                              title: Text(AppLocalizations.of(context)!.wifi),
+                              title: Text(AppLocalizations.of(context)!.wifi, style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                              ),),
                               subtitle: Text(
                                 AppLocalizations.of(context)!.deviceWillUseWiFi,
                                 style: const TextStyle(
@@ -1138,11 +1147,13 @@ class _AddDeviceSelectSheet extends State<AddDeviceSelectSheet> {
                             ),
                           )),
                     ),
-                    Card.filled(
+                    Card(
+                      elevation: 0,
                       clipBehavior: Clip.hardEdge,
                       child: InkWell(
                         onTap: () {
                           Navigator.pop(context);
+                          HapticFeedback.lightImpact();
                           showModalBottomSheet<void>(
                             // isScrollControlled: true,
                             useSafeArea: true,
@@ -1156,7 +1167,9 @@ class _AddDeviceSelectSheet extends State<AddDeviceSelectSheet> {
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 3),
                           child: ListTile(
-                            title: Text(AppLocalizations.of(context)!.ethernet),
+                            title: Text(AppLocalizations.of(context)!.ethernet, style: const TextStyle(
+                              fontWeight: FontWeight.w500,
+                            ),),
                             subtitle: Text(
                               AppLocalizations.of(context)!
                                   .deviceWillUseEthernet,
@@ -1213,6 +1226,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
+          HapticFeedback.lightImpact();
           showModalBottomSheet<void>(
             // isScrollControlled: true,
             useSafeArea: true,

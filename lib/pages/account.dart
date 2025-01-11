@@ -190,8 +190,8 @@ class _AccountScreenState extends State<AccountScreen> {
                                   // User name
                                   style: const TextStyle(
                                     fontSize: 24,
-                                    letterSpacing: -0.5,
-                                    // fontWeight: FontWeight.,
+                                    letterSpacing: -0.6,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                                 const SizedBox(height: 4),

@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:lumisafe_app/components/HomeCard.dart';
 import 'package:lumisafe_app/types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
 
 enum DeviceListViewType { grid, list }
 
@@ -187,7 +188,7 @@ class _DeviceListState extends State<DeviceList> {
             GridView.builder(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                childAspectRatio: 1.25 / 1,
+                childAspectRatio: 1.22 / 1,
                 crossAxisSpacing: 8,
                 mainAxisSpacing: 8,
               ),
@@ -234,6 +235,7 @@ class _DeviceListState extends State<DeviceList> {
             clipBehavior: Clip.hardEdge,
             child: InkWell(
               onTap: () {
+                HapticFeedback.mediumImpact();
                 Navigator.pushNamed(
                   context,
                   '/details',
