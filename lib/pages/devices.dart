@@ -893,25 +893,63 @@ class _DeviceListState extends State<DeviceList> {
 
     final uid = user.uid;
     final userRef = db.collection('users').doc(uid);
-    final userDoc = await userRef.get();
 
-    if (!userDoc.exists) {
-      setState(() {
-        isLoading = false;
-      });
-      return;
+    // cache the device list of the user
+    final String? deviceListLocal =
+        await asyncPrefs.getString('deviceListCache-$uid');
+    List<String> deviceIds = [];
+    if (deviceListLocal == null) {
+      // no cache found, fetch the data from the database
+      final userRef = db.collection('users').doc(uid);
+      final userDoc = await userRef.get();
+
+      if (!userDoc.exists) {
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
+
+      final userData = userDoc.data();
+
+      if (userData == null || userData['devices'] == null) {
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
+
+      List<String> deviceIds = List<String>.from(userData['devices']);
+
+      // cache the device list
+      await asyncPrefs.setString('deviceListCache-$uid', jsonEncode(deviceIds));
+    } else {
+      // cache found, use the cached data first
+      deviceIds = List<String>.from(jsonDecode(deviceListLocal));
+
+      // update the cache
+      final userRef = db.collection('users').doc(uid);
+      final userDoc = await userRef.get();
+
+      if (!userDoc.exists) {
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
+
+      final userData = userDoc.data();
+
+      if (userData == null || userData['devices'] == null) {
+        setState(() {
+          isLoading = false;
+        });
+        return;
+      }
+      await asyncPrefs.setString(
+          'deviceListCache-$uid', jsonEncode(userData['devices']));
     }
 
-    final userData = userDoc.data();
-
-    if (userData == null || userData['devices'] == null) {
-      setState(() {
-        isLoading = false;
-      });
-      return;
-    }
-
-    List<String> deviceIds = List<String>.from(userData['devices']);
     List<Map<String, dynamic>> devices = [];
 
     for (var deviceId in deviceIds) {
@@ -966,12 +1004,20 @@ class _DeviceListState extends State<DeviceList> {
   Widget build(BuildContext context) {
     if (isLoading) {
       // Show a loading indicator while fetching data
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+          child: Padding(
+              padding: EdgeInsets.only(top: 0),
+              child: LinearProgressIndicator()));
     }
 
     if (deviceList.isEmpty) {
       // Show a message if no devices are found
-      return const Center(child: Text('No devices found'));
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.only(top: 24),
+          child: Text('No devices found'),
+        ),
+      );
     }
 
     // Display the list of devices
@@ -985,7 +1031,8 @@ class _DeviceListState extends State<DeviceList> {
                   itemCount: deviceList.length,
                   itemBuilder: (context, index) {
                     final device = deviceList[index];
-                    return Card.filled(
+                    return Card(
+                      elevation: 0,
                       clipBehavior: Clip.hardEdge,
                       child: InkWell(
                         onTap: () {
@@ -1110,7 +1157,8 @@ class _AddDeviceSelectSheet extends State<AddDeviceSelectSheet> {
                           child: ListTile(
                             title: Text(AppLocalizations.of(context)!.ethernet),
                             subtitle: Text(
-                              AppLocalizations.of(context)!.deviceWillUseEthernet,
+                              AppLocalizations.of(context)!
+                                  .deviceWillUseEthernet,
                               style: const TextStyle(
                                 height: 1.2,
                               ),
@@ -1150,11 +1198,14 @@ class _DeviceScreenState extends State<DeviceScreen> {
                     child: Text(
                       AppLocalizations.of(context)!.devices,
                       style: const TextStyle(
-                          fontSize: 45, letterSpacing: -2, height: 1.2),
+                          fontSize: 45,
+                          letterSpacing: -2,
+                          height: 1.2,
+                          fontWeight: FontWeight.w500),
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 8),
                 const DeviceList(),
               ],
             )),

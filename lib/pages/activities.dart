@@ -21,7 +21,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
               padding: const EdgeInsets.only(top: 32),
               child: Text(
                 AppLocalizations.of(context)!.activities,
-                style: const TextStyle(fontSize: 45, letterSpacing: -2, height: 1.2),
+                style: const TextStyle(
+                    fontSize: 45,
+                    letterSpacing: -2,
+                    height: 1.2,
+                    fontWeight: FontWeight.w500),
               ),
             ),
           ),

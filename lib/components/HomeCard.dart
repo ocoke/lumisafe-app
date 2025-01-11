@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
 class HomeCard extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -7,24 +9,34 @@ class HomeCard extends StatelessWidget {
 
   const HomeCard(
       {super.key,
-        required this.icon,
-        required this.title,
-        required this.subTitle,
-        required this.onPressed});
+      required this.icon,
+      required this.title,
+      required this.subTitle,
+      required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-        width: 200,
-        child: Card(
+      width: (MediaQuery.sizeOf(context).width - 32) / 2,
+      // height: 150,
+      child: Card(
           clipBehavior: Clip.hardEdge,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           elevation: 0,
-          margin: EdgeInsets.all(10),
+          margin: EdgeInsets.only(
+            top: 6,
+            bottom: 6,
+            left: 3,
+            right: 3,
+          ),
           child: InkWell(
-            onTap: onPressed,
+            onTap: () {
+              HapticFeedback.lightImpact();
+              onPressed();
+            },
             child: Padding(
-              padding: EdgeInsets.all(15),
+              padding: EdgeInsets.all(16),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,13 +46,14 @@ class HomeCard extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
                   ),
                   Text(subTitle, style: TextStyle(fontSize: 14)),
                 ],
               ),
             ),
-          )
-        ),
+          )),
     );
   }
 }

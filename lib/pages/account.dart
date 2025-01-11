@@ -164,7 +164,10 @@ class _AccountScreenState extends State<AccountScreen> {
                           child: Text(
                             AppLocalizations.of(context)!.account,
                             style: const TextStyle(
-                                fontSize: 45, letterSpacing: -2, height: 1.2),
+                                fontSize: 45,
+                                letterSpacing: -2,
+                                height: 1.2,
+                                fontWeight: FontWeight.w500),
                           ),
                         ),
                       ),
