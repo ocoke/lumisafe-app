@@ -10,6 +10,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../types.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:lumisafe_app/components/DeviceList.dart';
 
 class DeviceScreen extends StatefulWidget {
   const DeviceScreen({super.key});
@@ -859,204 +860,204 @@ class _ScanQRButtonSheetState extends State<ScanQRButtonSheet> {
 
 // create a widget that fetch the firebase data of the user
 
-class DeviceList extends StatefulWidget {
-  const DeviceList({super.key});
+// class DeviceList extends StatefulWidget {
+//   const DeviceList({super.key});
 
-  @override
-  State<DeviceList> createState() => _DeviceListState();
-}
+//   @override
+//   State<DeviceList> createState() => _DeviceListState();
+// }
 
-class _DeviceListState extends State<DeviceList> {
-  final FirebaseFirestore db = FirebaseFirestore.instance;
-  final SharedPreferencesAsync asyncPrefs = SharedPreferencesAsync();
+// class _DeviceListState extends State<DeviceList> {
+//   final FirebaseFirestore db = FirebaseFirestore.instance;
+//   final SharedPreferencesAsync asyncPrefs = SharedPreferencesAsync();
 
-  bool isLoading = true;
-  List<Map<String, dynamic>> deviceList = [];
+//   bool isLoading = true;
+//   List<Map<String, dynamic>> deviceList = [];
 
-  @override
-  void initState() {
-    super.initState();
-    fetchDevices();
-  }
+//   @override
+//   void initState() {
+//     super.initState();
+//     fetchDevices();
+//   }
 
-  Future<void> fetchDevices() async {
-    // Fetch data outside the build method
-    final FirebaseAuth auth = FirebaseAuth.instance;
-    final user = auth.currentUser;
+//   Future<void> fetchDevices() async {
+//     // Fetch data outside the build method
+//     final FirebaseAuth auth = FirebaseAuth.instance;
+//     final user = auth.currentUser;
 
-    if (user == null) {
-      setState(() {
-        isLoading = false;
-      });
-      return;
-    }
+//     if (user == null) {
+//       setState(() {
+//         isLoading = false;
+//       });
+//       return;
+//     }
 
-    final uid = user.uid;
-    final userRef = db.collection('users').doc(uid);
+//     final uid = user.uid;
+//     final userRef = db.collection('users').doc(uid);
 
-    // cache the device list of the user
-    final String? deviceListLocal =
-        await asyncPrefs.getString('deviceListCache-$uid');
-    List<String> deviceIds = [];
-    if (deviceListLocal == null) {
-      // no cache found, fetch the data from the database
-      final userRef = db.collection('users').doc(uid);
-      final userDoc = await userRef.get();
+//     // cache the device list of the user
+//     final String? deviceListLocal =
+//         await asyncPrefs.getString('deviceListCache-$uid');
+//     List<String> deviceIds = [];
+//     if (deviceListLocal == null) {
+//       // no cache found, fetch the data from the database
+//       final userRef = db.collection('users').doc(uid);
+//       final userDoc = await userRef.get();
 
-      if (!userDoc.exists) {
-        setState(() {
-          isLoading = false;
-        });
-        return;
-      }
+//       if (!userDoc.exists) {
+//         setState(() {
+//           isLoading = false;
+//         });
+//         return;
+//       }
 
-      final userData = userDoc.data();
+//       final userData = userDoc.data();
 
-      if (userData == null || userData['devices'] == null) {
-        setState(() {
-          isLoading = false;
-        });
-        return;
-      }
+//       if (userData == null || userData['devices'] == null) {
+//         setState(() {
+//           isLoading = false;
+//         });
+//         return;
+//       }
 
-      List<String> deviceIds = List<String>.from(userData['devices']);
+//       List<String> deviceIds = List<String>.from(userData['devices']);
 
-      // cache the device list
-      await asyncPrefs.setString('deviceListCache-$uid', jsonEncode(deviceIds));
-    } else {
-      // cache found, use the cached data first
-      deviceIds = List<String>.from(jsonDecode(deviceListLocal));
+//       // cache the device list
+//       await asyncPrefs.setString('deviceListCache-$uid', jsonEncode(deviceIds));
+//     } else {
+//       // cache found, use the cached data first
+//       deviceIds = List<String>.from(jsonDecode(deviceListLocal));
 
-      // update the cache
-      final userRef = db.collection('users').doc(uid);
-      final userDoc = await userRef.get();
+//       // update the cache
+//       final userRef = db.collection('users').doc(uid);
+//       final userDoc = await userRef.get();
 
-      if (!userDoc.exists) {
-        setState(() {
-          isLoading = false;
-        });
-        return;
-      }
+//       if (!userDoc.exists) {
+//         setState(() {
+//           isLoading = false;
+//         });
+//         return;
+//       }
 
-      final userData = userDoc.data();
+//       final userData = userDoc.data();
 
-      if (userData == null || userData['devices'] == null) {
-        setState(() {
-          isLoading = false;
-        });
-        return;
-      }
-      await asyncPrefs.setString(
-          'deviceListCache-$uid', jsonEncode(userData['devices']));
-    }
+//       if (userData == null || userData['devices'] == null) {
+//         setState(() {
+//           isLoading = false;
+//         });
+//         return;
+//       }
+//       await asyncPrefs.setString(
+//           'deviceListCache-$uid', jsonEncode(userData['devices']));
+//     }
 
-    List<Map<String, dynamic>> devices = [];
+//     List<Map<String, dynamic>> devices = [];
 
-    for (var deviceId in deviceIds) {
-      final String? deviceRefLocal =
-          await asyncPrefs.getString('deviceRefCache-$deviceId');
+//     for (var deviceId in deviceIds) {
+//       final String? deviceRefLocal =
+//           await asyncPrefs.getString('deviceRefCache-$deviceId');
 
-      if (deviceRefLocal == null) {
-        final deviceRef = db.collection('devices').doc(deviceId);
-        final deviceDoc = await deviceRef.get();
+//       if (deviceRefLocal == null) {
+//         final deviceRef = db.collection('devices').doc(deviceId);
+//         final deviceDoc = await deviceRef.get();
 
-        if (deviceDoc.exists) {
-          final deviceData = deviceDoc.data();
-          if (deviceData != null) {
-            devices.add(deviceData);
+//         if (deviceDoc.exists) {
+//           final deviceData = deviceDoc.data();
+//           if (deviceData != null) {
+//             devices.add(deviceData);
 
-            // Convert Timestamp fields to ISO strings before storing
-            final encodableData = Map<String, dynamic>.from(deviceData)
-              ..updateAll((key, value) => value is Timestamp
-                  ? value.toDate().toIso8601String()
-                  : value);
+//             // Convert Timestamp fields to ISO strings before storing
+//             final encodableData = Map<String, dynamic>.from(deviceData)
+//               ..updateAll((key, value) => value is Timestamp
+//                   ? value.toDate().toIso8601String()
+//                   : value);
 
-            await asyncPrefs.setString(
-                'deviceRefCache-$deviceId', jsonEncode(encodableData));
-          }
-        }
-      } else {
-        var decodedData = jsonDecode(deviceRefLocal);
+//             await asyncPrefs.setString(
+//                 'deviceRefCache-$deviceId', jsonEncode(encodableData));
+//           }
+//         }
+//       } else {
+//         var decodedData = jsonDecode(deviceRefLocal);
 
-        // Convert ISO string dates back to DateTime
-        decodedData = Map<String, dynamic>.from(decodedData)
-          ..updateAll((key, value) {
-            if (value is String && DateTime.tryParse(value) != null) {
-              return DateTime.parse(value);
-            }
-            return value;
-          });
+//         // Convert ISO string dates back to DateTime
+//         decodedData = Map<String, dynamic>.from(decodedData)
+//           ..updateAll((key, value) {
+//             if (value is String && DateTime.tryParse(value) != null) {
+//               return DateTime.parse(value);
+//             }
+//             return value;
+//           });
 
-        devices.add(decodedData);
-      }
-    }
+//         devices.add(decodedData);
+//       }
+//     }
 
-    // Update the state after data fetching is complete
-    setState(() {
-      deviceList = devices;
-      isLoading = false;
-    });
+//     // Update the state after data fetching is complete
+//     setState(() {
+//       deviceList = devices;
+//       isLoading = false;
+//     });
 
-    print(deviceList); // Logs the fetched devices
-  }
+//     print(deviceList); // Logs the fetched devices
+//   }
 
-  @override
-  Widget build(BuildContext context) {
-    if (isLoading) {
-      // Show a loading indicator while fetching data
-      return const Center(
-          child: Padding(
-              padding: EdgeInsets.only(top: 0),
-              child: LinearProgressIndicator()));
-    }
+//   @override
+//   Widget build(BuildContext context) {
+//     if (isLoading) {
+//       // Show a loading indicator while fetching data
+//       return const Center(
+//           child: Padding(
+//               padding: EdgeInsets.only(top: 0),
+//               child: LinearProgressIndicator()));
+//     }
 
-    if (deviceList.isEmpty) {
-      // Show a message if no devices are found
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.only(top: 24),
-          child: Text('No devices found'),
-        ),
-      );
-    }
+//     if (deviceList.isEmpty) {
+//       // Show a message if no devices are found
+//       return const Center(
+//         child: Padding(
+//           padding: EdgeInsets.only(top: 24),
+//           child: Text('No devices found'),
+//         ),
+//       );
+//     }
 
-    // Display the list of devices
-    return Expanded(
-      // Ensure this is placed inside a Column
-      child: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : deviceList.isEmpty
-              ? const Center(child: Text('No devices found'))
-              : ListView.builder(
-                  itemCount: deviceList.length,
-                  itemBuilder: (context, index) {
-                    final device = deviceList[index];
-                    return Card(
-                      elevation: 0,
-                      clipBehavior: Clip.hardEdge,
-                      child: InkWell(
-                        onTap: () {
-                          // Navigate to device details
-                          Navigator.pushNamed(
-                            context,
-                            '/details',
-                            arguments: DetailArguments(
-                                device['deviceId'], device['name']),
-                          );
-                        },
-                        child: ListTile(
-                          title: Text(device['name'] ?? 'Unnamed Device'),
-                          subtitle:
-                              Text(device['location'] ?? 'Unknown Location'),
-                          trailing: const Icon(Icons.more_vert),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-    );
-  }
-}
+//     // Display the list of devices
+//     return Expanded(
+//       // Ensure this is placed inside a Column
+//       child: isLoading
+//           ? const Center(child: CircularProgressIndicator())
+//           : deviceList.isEmpty
+//               ? const Center(child: Text('No devices found'))
+//               : ListView.builder(
+//                   itemCount: deviceList.length,
+//                   itemBuilder: (context, index) {
+//                     final device = deviceList[index];
+//                     return Card(
+//                       elevation: 0,
+//                       clipBehavior: Clip.hardEdge,
+//                       child: InkWell(
+//                         onTap: () {
+//                           // Navigate to device details
+//                           Navigator.pushNamed(
+//                             context,
+//                             '/details',
+//                             arguments: DetailArguments(
+//                                 device['deviceId'], device['name']),
+//                           );
+//                         },
+//                         child: ListTile(
+//                           title: Text(device['name'] ?? 'Unnamed Device'),
+//                           subtitle:
+//                               Text(device['location'] ?? 'Unknown Location'),
+//                           trailing: const Icon(Icons.more_vert),
+//                         ),
+//                       ),
+//                     );
+//                   },
+//                 ),
+//     );
+//   }
+// }
 
 class AddDeviceSelectSheet extends StatefulWidget {
   const AddDeviceSelectSheet({super.key});
