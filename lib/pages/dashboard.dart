@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_project/pages/signin.dart';
+import 'package:lumisafe_app/pages/signin.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
+import 'package:lumisafe_app/components/HomeCard.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -126,7 +127,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           return Scaffold(
             body: SafeArea(
               child: Padding(
-                  padding: const EdgeInsets.all(24.0),
+                  padding: const EdgeInsets.only(top:24.0, left: 16, right: 16),
                   child: Column(
                     children: <Widget>[
                       Title(
@@ -140,6 +141,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                         ),
                       ),
+                      HomeCard(icon: Icons.device_hub, title: "Your device", subTitle: "Default", onPressed: (){
+                      }),
                     ],
                   )),
             ),

@@ -3,10 +3,10 @@ import 'package:firebase_ui_localizations/firebase_ui_localizations.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_project/pages/pairing.dart';
-import 'package:flutter_project/pages/signin.dart';
-import 'package:flutter_project/pages/details.dart';
-import 'package:flutter_project/pages/setup.dart';
+import 'package:lumisafe_app/pages/pairing.dart';
+import 'package:lumisafe_app/pages/signin.dart';
+import 'package:lumisafe_app/pages/details.dart';
+import 'package:lumisafe_app/pages/setup.dart';
 
 // Pages
 import 'pages/dashboard.dart';
@@ -105,7 +105,7 @@ class _MyAppState extends State<MyApp> {
         '/dashboard': (context) => const DashboardScreen(),
         '/pairing': (context) => const PairingScreen(),
         '/details': (context) => const DetailScreen(),
-        '/setup': (context) => const SetupScreen(),
+        '/setup': (context) => SetupScreen(),
       },
       home: const HomePg(),
     );

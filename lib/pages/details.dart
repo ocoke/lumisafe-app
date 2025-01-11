@@ -326,7 +326,7 @@ class _DetailScreenState extends State<DetailScreen> {
                                         letterSpacing: -0.5,
                                       )),
                                 ),
-                                Card.filled(
+                                const Card.filled(
                                     // child: Text("a"),
                                     )
                               ]),

@@ -3,11 +3,11 @@
   "@helloWorld": {
     "description": "The conventional newborn programmer greeting"
   },
-  "devices": "Devices",
+  "devices": "Device",
     "@devices": {
         "description": "The title of the devices page / label of the navigation bar"
     },
-  "activities": "Activities",
+  "activities": "Activity",
     "@activities": {
         "description": "The title of the activities page / label of the navigation bar"
     },
