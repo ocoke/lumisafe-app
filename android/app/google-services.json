@@ -48,6 +48,44 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:230929741618:android:eca45666bbf1db3eb6c92b",
+        "android_client_info": {
+          "package_name": "applumisafe.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCw9ejHNl5seooD--32bV647OAVDU2dVWM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:230929741618:android:c890f5aa082cae5fb6c92b",
+        "android_client_info": {
+          "package_name": "me.junx.lumisafe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCw9ejHNl5seooD--32bV647OAVDU2dVWM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
     }
   ],
   "configuration_version": "1"
