@@ -244,7 +244,7 @@ class _DeviceListState extends State<DeviceList> {
                 );
               },
               child: ListTile(
-                title: Text(device['name'] ?? 'Unnamed Device'),
+                title: Text(device['name'] ?? 'Unnamed Device', style: const TextStyle(fontWeight: FontWeight.w500)),
                 subtitle: Text(device['location'] ?? 'Unknown Location'),
                 trailing: const Icon(Icons.more_vert),
               ),

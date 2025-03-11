@@ -1099,7 +1099,8 @@ class _AddDeviceSelectSheet extends State<AddDeviceSelectSheet> {
                   AppLocalizations.of(context)!.chooseConnectionMethod,
                   style: const TextStyle(
                     fontSize: 24,
-                    letterSpacing: -1,
+                    letterSpacing: -1.1,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(height: 12),
