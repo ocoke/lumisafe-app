@@ -111,7 +111,7 @@ class _MyAppState extends State<MyApp> {
       ],
       routes: {
         '/devices': (context) => const DeviceScreen(),
-        '/activities': (context) => const ActivityScreen(),
+        // '/activities': (context) => const ActivityScreen(),
         '/account': (context) => const AccountScreen(),
         '/dashboard': (context) => const DashboardScreen(),
         '/pairing': (context) => const PairingScreen(),
@@ -160,11 +160,12 @@ class _HomePgState extends State<HomePg> {
             icon: const Icon(Icons.device_hub_outlined),
             label: AppLocalizations.of(context)!.devices,
           ),
-          NavigationDestination(
-            selectedIcon: const Icon(Icons.notifications),
-            icon: const Icon(Icons.notifications_outlined),
-            label: AppLocalizations.of(context)!.activities,
-          ),
+          // TODO: Activities
+          // NavigationDestination(
+          //   selectedIcon: const Icon(Icons.notifications),
+          //   icon: const Icon(Icons.notifications_outlined),
+          //   label: AppLocalizations.of(context)!.activities,
+          // ),
           NavigationDestination(
             selectedIcon: const Icon(Icons.account_circle),
             icon: const Icon(Icons.account_circle_outlined),
@@ -189,7 +190,7 @@ class _HomePgState extends State<HomePg> {
               children: const <Widget>[
                 DashboardScreen(),
                 LumiSigninScreen(),
-                LumiSigninScreen(),
+                // LumiSigninScreen(),
                 LumiSigninScreen(),
               ],
             );
@@ -204,7 +205,7 @@ class _HomePgState extends State<HomePg> {
             children: const <Widget>[
               DashboardScreen(),
               DeviceScreen(),
-              ActivityScreen(),
+              // ActivityScreen(),
               AccountScreen(),
             ],
           );
