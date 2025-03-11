@@ -86,6 +86,7 @@ flutter:
     - assets/fonts/
     - .env
     - assets/logos/
+    - assets/images/
 
 #fonts:
 #  - family: Inter

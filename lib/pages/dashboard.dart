@@ -375,96 +375,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     children: <Widget>[
                       Title(
                         color: Colors.black,
-                        child: const Padding(
-                          padding: EdgeInsets.only(top: 32),
-                          child: Text(
-                            'Lumisafe',
-                            style: TextStyle(
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 32),
+                          child: Transform(
+                            transform: Matrix4.identity()..scale(1.0, 0.94), // Scale Y-axis to 0.94
+                            alignment: Alignment.center, // Ensures scaling happens from the center
+                            child: const Text(
+                              'Lumisafe',
+                              style: TextStyle(
                                 fontSize: 45,
-                                letterSpacing: -2,
+                                letterSpacing: -3,
                                 height: 1.2,
-                                fontWeight: FontWeight.w500),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                           ),
                         ),
                       ),
+
                       const DeviceList(viewType: DeviceListViewType.grid),
-                      const SizedBox(height: 32),
-                      // Column(
-                      //   crossAxisAlignment: CrossAxisAlignment.start,
-                      //   mainAxisAlignment: MainAxisAlignment.start,
-                      //   children: [
-                      //     Title(
-                      //       color: Colors.black,
-                      //       child: Padding(
-                      //         padding: const EdgeInsets.only(top: 18),
-                      //         child: Text(
-                      //           'Bedroom',
-                      //           style: const TextStyle(
-                      //               fontSize: 24,
-                      //               letterSpacing: -1.2,
-                      //               height: 1.1,
-                      //               fontWeight: FontWeight.w700),
-                      //         ),
-                      //       ),
-                      //     ),
-                      //     GridView.count(
-                      //       crossAxisCount: 2,
-                      //       scrollDirection: Axis.vertical,
-                      //       shrinkWrap: true,
-                      //       physics: const NeverScrollableScrollPhysics(),
-                      //       childAspectRatio: 1.3 / 1,
-                      //       children: [
-                      //         HomeCard(
-                      //             icon: Icons.device_hub,
-                      //             title: "Your device",
-                      //             subTitle: "Default",
-                      //             onPressed: () {}),
-                      //         HomeCard(
-                      //             icon: Icons.device_hub,
-                      //             title: "Your device",
-                      //             subTitle: "Default",
-                      //             onPressed: () {}),
-                      //       ],
-                      //     ),
-                      //   ],
-                      // ),
-                      // Column(
-                      //   crossAxisAlignment: CrossAxisAlignment.start,
-                      //   mainAxisAlignment: MainAxisAlignment.start,
-                      //   children: [
-                      //     Title(
-                      //       color: Colors.black,
-                      //       child: Padding(
-                      //         padding: const EdgeInsets.only(top: 12),
-                      //         child: Text(
-                      //           'Bedroom',
-                      //           style: const TextStyle(
-                      //               fontSize: 24,
-                      //               letterSpacing: -1.2,
-                      //               height: 1.1,
-                      //               fontWeight: FontWeight.w700),
-                      //         ),
-                      //       ),
-                      //     ),
-                      //     SingleChildScrollView(
-                      //       scrollDirection: Axis.horizontal,
-                      //       child: Row(
-                      //         children: [
-                      //           HomeCard(
-                      //               icon: Icons.device_hub,
-                      //               title: "Your device",
-                      //               subTitle: "Default",
-                      //               onPressed: () {}),
-                      //           HomeCard(
-                      //               icon: Icons.device_hub,
-                      //               title: "Your device",
-                      //               subTitle: "Default",
-                      //               onPressed: () {}),
-                      //         ],
-                      //       ),
-                      //     )
-                      //   ],
-                      // )
+                      const SizedBox(height: 36),
                     ],
                   )),
             ),

@@ -16,7 +16,7 @@ class HomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: (MediaQuery.sizeOf(context).width - 32) / 2,
       // height: 150,
       child: Card(
@@ -24,7 +24,7 @@ class HomeCard extends StatelessWidget {
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           elevation: 0,
-          margin: EdgeInsets.only(
+          margin: const EdgeInsets.only(
             top: 6,
             bottom: 6,
             left: 3,
@@ -37,20 +37,20 @@ class HomeCard extends StatelessWidget {
 
             },
             child: Padding(
-              padding: EdgeInsets.all(16),
+              padding: const EdgeInsets.only(top: 16, left: 16, bottom: 16, right: 16),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(icon),
-                  SizedBox(height: 30),
+                  const SizedBox(height: 30),
                   Text(
                     title,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                   ),
-                  Text(subTitle, style: TextStyle(fontSize: 14)),
+                  Text(subTitle, style: const TextStyle(fontSize: 14)),
                 ],
               ),
             ),

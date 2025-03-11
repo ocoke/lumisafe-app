@@ -188,7 +188,7 @@ class _DeviceListState extends State<DeviceList> {
             GridView.builder(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                childAspectRatio: 1.22 / 1,
+                childAspectRatio: 1.26 / 1,
                 crossAxisSpacing: 8,
                 mainAxisSpacing: 8,
               ),

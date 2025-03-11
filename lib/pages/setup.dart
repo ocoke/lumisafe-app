@@ -28,100 +28,21 @@ class _SetupScreenState extends State<SetupScreen> {
   String? selectedLocation;
   String? deviceName;
 
-  List<WiFiAccessPoint> accessPoints = [];
+  // List<WiFiAccessPoint> accessPoints = [];
 
   @override
   void initState() {
     super.initState();
-    _startListeningToScannedResults();
+    // _startListeningToScannedResults();
     // _getScannedResults();
   }
 
   @override
   void dispose() {
     super.dispose();
-    subscription?.cancel();
+    // subscription?.cancel();
   }
 
-  void _startScan() async {
-    // check platform support and necessary requirements
-    final can = await WiFiScan.instance.canStartScan(askPermissions: true);
-    switch(can) {
-      case CanStartScan.yes:
-      // start full scan async-ly
-        final isScanning = await WiFiScan.instance.startScan();
-        //...
-        break;
-    // ... handle other cases of CanStartScan values
-      case CanStartScan.notSupported:
-        // TODO: Handle this case.
-      case CanStartScan.noLocationPermissionRequired:
-        // TODO: Handle this case.
-      case CanStartScan.noLocationPermissionDenied:
-        // TODO: Handle this case.
-      case CanStartScan.noLocationPermissionUpgradeAccuracy:
-        // TODO: Handle this case.
-      case CanStartScan.noLocationServiceDisabled:
-        // TODO: Handle this case.
-      case CanStartScan.failed:
-        // TODO: Handle this case.
-    }
-  }
-
-  void _getScannedResults() async {
-    // check platform support and necessary requirements
-    final can = await WiFiScan.instance.canGetScannedResults(askPermissions: true);
-    switch(can) {
-      case CanGetScannedResults.yes:
-      // get scanned results
-        final _accessPoints = await WiFiScan.instance.getScannedResults();
-        setState(() {
-          accessPoints = _accessPoints;
-
-        });
-        // ...
-        break;
-    // ... handle other cases of CanGetScannedResults values
-      case CanGetScannedResults.notSupported:
-        // TODO: Handle this case.
-      case CanGetScannedResults.noLocationPermissionRequired:
-        // TODO: Handle this case.
-      case CanGetScannedResults.noLocationPermissionDenied:
-        // TODO: Handle this case.
-      case CanGetScannedResults.noLocationPermissionUpgradeAccuracy:
-        // TODO: Handle this case.
-      case CanGetScannedResults.noLocationServiceDisabled:
-        // TODO: Handle this case.
-    }
-  }
-  StreamSubscription<List<WiFiAccessPoint>>? subscription;
-
-  void _startListeningToScannedResults() async {
-    // check platform support and necessary requirements
-    final can = await WiFiScan.instance.canGetScannedResults(askPermissions: true);
-    switch(can) {
-      case CanGetScannedResults.yes:
-      // listen to onScannedResultsAvailable stream
-        subscription = WiFiScan.instance.onScannedResultsAvailable.listen((results) {
-          // update accessPoints
-          setState(() => accessPoints = results);
-          print(results);
-        });
-        // ...
-        break;
-    // ... handle other cases of CanGetScannedResults values
-      case CanGetScannedResults.notSupported:
-        // TODO: Handle this case.
-      case CanGetScannedResults.noLocationPermissionRequired:
-        // TODO: Handle this case.
-      case CanGetScannedResults.noLocationPermissionDenied:
-        // TODO: Handle this case.
-      case CanGetScannedResults.noLocationPermissionUpgradeAccuracy:
-        // TODO: Handle this case.
-      case CanGetScannedResults.noLocationServiceDisabled:
-        // TODO: Handle this case.
-    }
-  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -176,20 +97,17 @@ class _SetupScreenState extends State<SetupScreen> {
                     }
                   },
                 ),
-                const SizedBox(height: 20),
-                Text(
-                  'Available WiFi Networks:',
-                  style: TextStyle(fontSize: 18),
-                ),
-                ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: accessPoints.length,
-                  itemBuilder: (context, index) {
-                    return ListTile(
-                      title: Text(accessPoints[index].ssid ?? 'Unknown SSID'),
-                    );
-                  },
-                ),
+                const SizedBox(height: 16),
+                Text("To set up Lumisafe device with Wi-Fi, please connect to the device's Wi-Fi network in Settings, then return to this page to continue."),
+                const SizedBox(height: 12),
+                Image.asset("assets/images/connect_wifi.png"),
+                const SizedBox(height: 32),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    FilledButton(onPressed: (){}, child: Text("Continue"))
+                  ],
+                )
               ],
             ),
           ),

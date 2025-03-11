@@ -1209,13 +1209,18 @@ class _DeviceScreenState extends State<DeviceScreen> {
                   color: Colors.black,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 32),
-                    child: Text(
-                      AppLocalizations.of(context)!.devices,
-                      style: const TextStyle(
+                    child: Transform(
+                      transform: Matrix4.identity()..scale(1.0, 0.94), // Scale Y-axis to 0.94
+                      alignment: Alignment.center, // Ensures scaling happens from the center
+                      child: Text(
+                        AppLocalizations.of(context)!.devices,
+                        style: const TextStyle(
                           fontSize: 45,
-                          letterSpacing: -2,
+                          letterSpacing: -3,
                           height: 1.2,
-                          fontWeight: FontWeight.w500),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ),
                   ),
                 ),
