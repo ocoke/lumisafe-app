@@ -176,14 +176,14 @@ class _DetailScreenState extends State<DetailScreen> {
           // title: Text(deviceName),
           centerTitle: false,
           actions: <Widget>[
-            IconButton(
-              icon: const Icon(Icons.settings),
-              tooltip: 'Settings',
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('This is a snackbar')));
-              },
-            ),
+            // IconButton(
+            //   icon: const Icon(Icons.settings),
+            //   tooltip: 'Settings',
+            //   onPressed: () {
+            //     ScaffoldMessenger.of(context).showSnackBar(
+            //         const SnackBar(content: Text('This is a snackbar')));
+            //   },
+            // ),
           ]),
       body: SafeArea(
         child: Padding(

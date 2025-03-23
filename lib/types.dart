@@ -45,6 +45,13 @@ class PairingArguments {
   PairingArguments(this.deviceId);
 }
 
+class SetupWifiArguments {
+  final String wifiSSID;
+  final String wifiPassword;
+  final String wifiSecurity;
+  SetupWifiArguments(this.wifiSSID, this.wifiPassword, this.wifiSecurity);
+}
+
 class DetailArguments {
   final String deviceId;
   final String deviceName;

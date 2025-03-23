@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
@@ -29,10 +30,15 @@ Future<UserCredential> signInWithGoogle() async {
   return await FirebaseAuth.instance.signInWithCredential(credential);
 }
 
-signInWithApple() async {
-  // Once signed in, return the UserCredential
-  return;
+Future<UserCredential> signInWithApple() async {
+  final appleProvider = AppleAuthProvider();
+  if (kIsWeb) {
+    return await FirebaseAuth.instance.signInWithPopup(appleProvider);
+  } else {
+    return await FirebaseAuth.instance.signInWithProvider(appleProvider);
+  }
 }
+
 
 class _LumiSigninScreenState extends State<LumiSigninScreen> {
   @override

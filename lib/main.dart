@@ -7,6 +7,8 @@ import 'package:lumisafe_app/pages/pairing.dart';
 import 'package:lumisafe_app/pages/signin.dart';
 import 'package:lumisafe_app/pages/details.dart';
 import 'package:lumisafe_app/pages/setup.dart';
+import 'package:lumisafe_app/pages/setup/inputWifi.dart';
+import 'package:lumisafe_app/pages/setup/connectWifi.dart';
 
 // Pages
 import 'pages/dashboard.dart';
@@ -110,13 +112,16 @@ class _MyAppState extends State<MyApp> {
         Locale('zh', 'TW'),
       ],
       routes: {
+        '/home': (context) => const HomePg(),
         '/devices': (context) => const DeviceScreen(),
         // '/activities': (context) => const ActivityScreen(),
         '/account': (context) => const AccountScreen(),
         '/dashboard': (context) => const DashboardScreen(),
         '/pairing': (context) => const PairingScreen(),
         '/details': (context) => const DetailScreen(),
-        '/setup': (context) => SetupScreen(),
+        '/setup': (context) => const SetupScreen(),
+        '/setup/inputWifi': (context) => const SetupInputWifiScreen(),
+        '/setup/connectWifi': (context) => const SetupConnectWifiScreen(),
       },
       home: const HomePg(),
     );
