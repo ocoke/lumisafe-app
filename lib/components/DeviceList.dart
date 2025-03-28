@@ -108,6 +108,18 @@ class _DeviceListState extends State<DeviceList> {
               }
               return value;
             });
+          final deviceDoc = await db.collection('devices').doc(deviceId).get();
+          if (!deviceDoc.exists || deviceDoc.data() == null) continue;
+
+          deviceData = deviceDoc.data()!;
+
+          // Cache the device data
+          final encodableData = Map<String, dynamic>.from(deviceData)
+            ..updateAll((key, value) =>
+            value is Timestamp ? value.toDate().toIso8601String() : value);
+
+          await asyncPrefs.setString(
+              'deviceRefCache-$deviceId', jsonEncode(encodableData));
         }
 
         devices.add(deviceData);
