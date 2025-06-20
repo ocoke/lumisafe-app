@@ -32,6 +32,8 @@ Future<UserCredential> signInWithGoogle() async {
 
 Future<UserCredential> signInWithApple() async {
   final appleProvider = AppleAuthProvider();
+  appleProvider.addScope('email');
+  appleProvider.addScope('name');
   if (kIsWeb) {
     return await FirebaseAuth.instance.signInWithPopup(appleProvider);
   } else {
@@ -190,15 +192,15 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
           // pop up a dialog and redirect to the dashboard
           Navigator.pop(context);
           return AlertDialog(
-            title: const Text('Already signed in'),
-            content: const Text(
-                'You are already signed in with your Lumisafe account.'),
+            title: Text(AppLocalizations.of(context)!.alreadySignedIn),
+            content: Text(
+                AppLocalizations.of(context)!.alreadySignedInDesc),
             actions: <Widget>[
               TextButton(
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                child: const Text('OK'),
+                child: Text(AppLocalizations.of(context)!.closeBtn),
               ),
             ],
           );

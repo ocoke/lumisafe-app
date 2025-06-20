@@ -246,5 +246,46 @@
   "recentActivities": "Recent activities",
     "@recentActivities": {
         "description": "The title of the recent activities section"
+    },
+  "noDevicesFound": "No devices found",
+    "@noDevicesFound": {
+        "description": "The message indicating that no devices were found"
+    },
+  "unnamedDevice": "Unnamed Device",
+    "@unnamedDevice": {
+        "description": "The message indicating that the device is unnamed"
+    },
+  "active": "Active",
+    "@active": {
+        "description": "The status of the device, indicating that the device is active"
+    },
+  "inactive": "Inactive",
+    "@inactive": {
+        "description": "The status of the device, indicating that the device is inactive"
+    },
+  "unknownLocation": "Unknown Location",
+    "@unknownLocation": {
+        "description": "The message indicating that the location is unknown"
+    },
+  "welcomeToLumisafe": "Welcome to Lumisafe",
+    "@welcomeToLumisafe": {
+        "description": "The title of the welcome page"
+    },
+  "signinToView": "Sign in to view your devices and activities.",
+    "@signinToView": {
+        "description": "The message indicating that the user should sign in to view the devices and activities"
+    },
+  "signin": "Sign in",
+    "@signin": {
+        "description": "The title of the sign in button"
+    },
+  "alreadySignedIn": "Already signed in",
+    "@alreadySignedIn": {
+        "description": "The message indicating that the user is already signed in"
+    },
+  "alreadySignedInDesc": "You are already signed in with your Lumisafe account.",
+    "@alreadySignedInDesc": {
+        "description": "The message indicating that the user is already signed in and should sign out to switch accounts"
     }
+
 }

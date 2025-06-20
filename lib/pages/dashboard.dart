@@ -8,6 +8,7 @@ import 'package:lumisafe_app/components/HomeCard.dart';
 import 'package:lumisafe_app/types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lumisafe_app/components/DeviceList.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -64,17 +65,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              const ListTile(
-                                title: Text('Welcome to Lumisafe!',
-                                    style: TextStyle(
+                              ListTile(
+                                title: Text(AppLocalizations.of(context)!.welcomeToLumisafe,
+                                    style: const TextStyle(
                                       letterSpacing: -0.5,
                                       fontWeight: FontWeight.w500,
                                     )),
                                 subtitle: Padding(
                                     padding: EdgeInsets.only(top: 4),
                                     child: Text(
-                                        'Sign in to view your devices and activities.',
-                                        style: TextStyle(
+                                        AppLocalizations.of(context)!.signinToView,
+                                        style: const TextStyle(
                                           letterSpacing: -0.3,
                                         ))),
                               ),
@@ -123,8 +124,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         },
                                       );
                                     },
-                                    child: const Text('Sign in',
-                                        style: TextStyle(
+                                    child: Text(AppLocalizations.of(context)!.signin,
+                                        style: const TextStyle(
                                           letterSpacing: 0,
                                         )),
                                   ),

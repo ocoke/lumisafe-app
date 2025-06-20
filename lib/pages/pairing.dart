@@ -62,7 +62,7 @@ class _PairingScreenState extends State<PairingScreen> {
                   onPressed: () {
                     Navigator.of(context).pop();
                   },
-                  child: const Text("OK"),
+                  child: Text(AppLocalizations.of(context)!.closeBtn),
                 ),
               ],
             ),
@@ -143,7 +143,7 @@ class _PairingScreenState extends State<PairingScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text("OK"),
+                child: Text(AppLocalizations.of(context)!.closeBtn),
               ),
             ],
           ),

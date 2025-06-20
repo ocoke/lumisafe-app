@@ -1120,34 +1120,34 @@ class _AddDeviceSelectSheet extends State<AddDeviceSelectSheet> {
                 Column(
                   children: [
                     // 2 cards, one for ethernet and one for wifi
-                    Card(
-                      elevation: 0,
-                      clipBehavior: Clip.hardEdge,
-                      child: InkWell(
-                          onTap: () {
-                            Navigator.pop(context);
-                            HapticFeedback.lightImpact();
-                            Navigator.pushNamed(
-                              context,
-                              '/setup',
-                            );
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 3),
-                            child: ListTile(
-                              title: Text(AppLocalizations.of(context)!.wifi, style: const TextStyle(
-                                fontWeight: FontWeight.w500,
-                              ),),
-                              subtitle: Text(
-                                AppLocalizations.of(context)!.deviceWillUseWiFi,
-                                style: const TextStyle(
-                                  height: 1.2,
-                                ),
-                              ),
-                              leading: const Icon(Icons.wifi),
-                            ),
-                          )),
-                    ),
+                    // Card(
+                    //   elevation: 0,
+                    //   clipBehavior: Clip.hardEdge,
+                    //   child: InkWell(
+                    //       onTap: () {
+                    //         Navigator.pop(context);
+                    //         HapticFeedback.lightImpact();
+                    //         Navigator.pushNamed(
+                    //           context,
+                    //           '/setup',
+                    //         );
+                    //       },
+                    //       child: Padding(
+                    //         padding: const EdgeInsets.only(bottom: 3),
+                    //         child: ListTile(
+                    //           title: Text(AppLocalizations.of(context)!.wifi, style: const TextStyle(
+                    //             fontWeight: FontWeight.w500,
+                    //           ),),
+                    //           subtitle: Text(
+                    //             AppLocalizations.of(context)!.deviceWillUseWiFi,
+                    //             style: const TextStyle(
+                    //               height: 1.2,
+                    //             ),
+                    //           ),
+                    //           leading: const Icon(Icons.wifi),
+                    //         ),
+                    //       )),
+                    // ),
                     Card(
                       elevation: 0,
                       clipBehavior: Clip.hardEdge,

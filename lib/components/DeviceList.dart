@@ -6,6 +6,7 @@ import 'package:lumisafe_app/components/HomeCard.dart';
 import 'package:lumisafe_app/types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 enum DeviceListViewType { grid, list }
 
@@ -162,10 +163,10 @@ class _DeviceListState extends State<DeviceList> {
     }
 
     if (deviceList.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.only(top: 24),
-          child: Text('No devices found'),
+          child: Text(AppLocalizations.of(context)!.noDevicesFound, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
         ),
       );
     }
@@ -212,8 +213,8 @@ class _DeviceListState extends State<DeviceList> {
                 final device = devices[index];
                 return HomeCard(
                   icon: Icons.device_hub,
-                  title: device['name'] ?? 'Unnamed Device',
-                  subTitle: device['activated'] == true ? 'Active' : 'Inactive',
+                  title: device['name'] ?? AppLocalizations.of(context)!.unnamedDevice,
+                  subTitle: device['activated'] == true ? AppLocalizations.of(context)!.active : AppLocalizations.of(context)!.inactive,
                   onPressed: () {
                     Navigator.pushNamed(
                       context,
@@ -256,8 +257,8 @@ class _DeviceListState extends State<DeviceList> {
                 );
               },
               child: ListTile(
-                title: Text(device['name'] ?? 'Unnamed Device', style: const TextStyle(fontWeight: FontWeight.w500)),
-                subtitle: Text(device['location'] ?? 'Unknown Location'),
+                title: Text(device['name'] ?? AppLocalizations.of(context)!.unnamedDevice, style: const TextStyle(fontWeight: FontWeight.w500)),
+                subtitle: Text(device['location'] ?? AppLocalizations.of(context)!.unknownLocation),
                 trailing: const Icon(Icons.more_vert),
               ),
             ),

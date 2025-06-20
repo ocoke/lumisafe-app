@@ -90,6 +90,7 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     print(AppLocalizations.of(context));
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       theme: _theme_builder(Brightness.light),
       darkTheme: _theme_builder(Brightness.dark),
       // accentColor: Colors.blueAccent,
@@ -108,8 +109,11 @@ class _MyAppState extends State<MyApp> {
       supportedLocales: const [
         Locale('en', 'US'), // English (US)
         Locale('es', 'ES'), // Spanish (Spain)
+        Locale('es', 'MX'), // Spanish (Mexico)
         Locale('zh', 'CN'),
         Locale('zh', 'TW'),
+        Locale('fr', 'FR'),
+        Locale('de', 'DE'),
       ],
       routes: {
         '/home': (context) => const HomePg(),
