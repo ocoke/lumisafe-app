@@ -25,6 +25,11 @@ class _DetailScreenState extends State<DetailScreen> {
   String deviceOwner = "";
   String? _deviceId;
 
+  bool get _supportsAdvancedSettings {
+    final type = (deviceInfo?['type'] ?? '').toString().toLowerCase();
+    return type == 'lumisafe-s1-p';
+  }
+
   bool _deviceActivitiesLoading = true;
   String? _deviceActivitiesError;
   List<ActivityItem> _deviceActivities = [];
@@ -66,8 +71,8 @@ class _DetailScreenState extends State<DetailScreen> {
             context: context,
             builder: (context) => AlertDialog(
               title: Text(AppLocalizations.of(context)!.userNotVerified),
-              content: Text(
-                  AppLocalizations.of(context)!.signInOrVerifyToContinue),
+              content:
+                  Text(AppLocalizations.of(context)!.signInOrVerifyToContinue),
               actions: [
                 TextButton(
                   onPressed: () {
@@ -157,8 +162,7 @@ class _DetailScreenState extends State<DetailScreen> {
           context: context,
           builder: (context) => AlertDialog(
             title: Text(AppLocalizations.of(context)!.error),
-            content: Text(
-                AppLocalizations.of(context)!.unableToFetchDevice),
+            content: Text(AppLocalizations.of(context)!.unableToFetchDevice),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
@@ -220,16 +224,19 @@ class _DetailScreenState extends State<DetailScreen> {
           .doc(user.uid)
           .collection('activities')
           .where('tagged', isEqualTo: deviceId)
-          .orderBy('timestamp', descending: true)
-          .limit(10)
+          .limit(25)
           .get();
 
       final activities =
-          snapshot.docs.map(ActivityItem.fromDocument).toList(growable: false);
+          snapshot.docs.map(ActivityItem.fromDocument).toList(growable: false)
+            ..sort(
+              (a, b) => b.timestamp.compareTo(a.timestamp),
+            );
+      final limitedActivities = activities.take(10).toList(growable: false);
 
       if (!mounted) return;
       setState(() {
-        _deviceActivities = activities;
+        _deviceActivities = limitedActivities;
       });
     } catch (e) {
       if (!mounted) return;
@@ -349,15 +356,18 @@ class _DetailScreenState extends State<DetailScreen> {
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
                             child: InkWell(
-                              onTap: () { HapticFeedback.lightImpact(); },
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                              },
                               child: Column(children: <Widget>[
                                 ListTile(
-                                  leading: Text(AppLocalizations.of(context)!.name,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.5,
-                                      )),
+                                  leading:
+                                      Text(AppLocalizations.of(context)!.name,
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: -0.5,
+                                          )),
                                   title: Align(
                                     alignment: Alignment.centerRight,
                                     child: Text(
@@ -374,10 +384,13 @@ class _DetailScreenState extends State<DetailScreen> {
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
                             child: InkWell(
-                              onTap: () { HapticFeedback.lightImpact(); },
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                              },
                               child: Column(children: <Widget>[
                                 ListTile(
-                                  leading: Text(AppLocalizations.of(context)!.location,
+                                  leading: Text(
+                                      AppLocalizations.of(context)!.location,
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
@@ -399,15 +412,18 @@ class _DetailScreenState extends State<DetailScreen> {
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
                             child: InkWell(
-                              onTap: () { HapticFeedback.lightImpact(); },
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                              },
                               child: Column(children: <Widget>[
                                 ListTile(
-                                  leading: Text(AppLocalizations.of(context)!.status,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.5,
-                                      )),
+                                  leading:
+                                      Text(AppLocalizations.of(context)!.status,
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: -0.5,
+                                          )),
                                   title: Align(
                                     alignment: Alignment.centerRight,
                                     child: Text(
@@ -424,15 +440,18 @@ class _DetailScreenState extends State<DetailScreen> {
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
                             child: InkWell(
-                              onTap: () { HapticFeedback.lightImpact(); },
+                              onTap: () {
+                                HapticFeedback.lightImpact();
+                              },
                               child: Column(children: <Widget>[
                                 ListTile(
-                                  leading: Text(AppLocalizations.of(context)!.uptime,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: -0.5,
-                                      )),
+                                  leading:
+                                      Text(AppLocalizations.of(context)!.uptime,
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: -0.5,
+                                          )),
                                   title: Align(
                                     alignment: Alignment.centerRight,
                                     child: Text(
@@ -446,6 +465,30 @@ class _DetailScreenState extends State<DetailScreen> {
                               ]),
                             ),
                           ),
+                          if (_supportsAdvancedSettings &&
+                              _deviceId != null &&
+                              _deviceId!.isNotEmpty)
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 12, bottom: 16),
+                              child: FilledButton.icon(
+                                onPressed: () {
+                                  HapticFeedback.lightImpact();
+                                  Navigator.pushNamed(
+                                    context,
+                                    '/device/settings',
+                                    arguments: DeviceSettingsArguments(
+                                      deviceId: _deviceId!,
+                                      deviceName:
+                                          deviceInfo?['name'] ?? deviceName,
+                                      deviceType: deviceInfo?['type'],
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.tune),
+                                label: const Text('Adjust Device Settings'),
+                              ),
+                            ),
                           const Divider(),
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
@@ -453,22 +496,34 @@ class _DetailScreenState extends State<DetailScreen> {
                               children: <Widget>[
                                 ListTile(
                                   titleAlignment: ListTileTitleAlignment.top,
-                                  title: Text(AppLocalizations.of(context)!.recentActivities,
+                                  title: Text(
+                                      AppLocalizations.of(context)!
+                                          .recentActivities,
                                       style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: -0.5,
                                       )),
-                                  trailing: IconButton(
-                                    icon: const Icon(Icons.refresh),
-                                    tooltip: AppLocalizations.of(context)!.refresh,
-                                    onPressed: _deviceActivitiesLoading
-                                        ? null
-                                        : () {
-                                            HapticFeedback.lightImpact();
-                                            _handleDeviceActivityRefresh();
-                                          },
-                                  ),
+                                  // trailing: Padding(
+                                  //   padding: const EdgeInsets.only(bottom: 8, left: 8),
+                                  //   child: IconButton(
+                                  //     iconSize: 22,
+                                  //     splashRadius: 22,
+                                  //     padding: EdgeInsets.zero,
+                                  //     constraints: const BoxConstraints(
+                                  //       minHeight: 32,
+                                  //       minWidth: 32,
+                                  //     ),
+                                  //     icon: const Icon(Icons.refresh),
+                                  //     tooltip: AppLocalizations.of(context)!.refresh,
+                                  //     onPressed: _deviceActivitiesLoading
+                                  //         ? null
+                                  //         : () {
+                                  //             HapticFeedback.lightImpact();
+                                  //             _handleDeviceActivityRefresh();
+                                  //           },
+                                  //   ),
+                                  // ),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
@@ -491,7 +546,8 @@ class _DetailScreenState extends State<DetailScreen> {
                         return Padding(
                             padding: const EdgeInsets.only(top: 8, bottom: 8),
                             child: LinearProgressIndicator(
-                              semanticsLabel: AppLocalizations.of(context)!.pleaseWait,
+                              semanticsLabel:
+                                  AppLocalizations.of(context)!.pleaseWait,
                             ));
                       } else {
                         return const SizedBox.shrink();

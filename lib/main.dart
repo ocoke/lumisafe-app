@@ -16,6 +16,7 @@ import 'pages/dashboard.dart';
 import 'pages/devices.dart';
 import 'pages/activities.dart';
 import 'pages/account.dart';
+import 'pages/device_settings.dart';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -158,6 +159,7 @@ class _MyAppState extends State<MyApp> {
         '/setup': (context) => const SetupScreen(),
         '/setup/inputWifi': (context) => const SetupInputWifiScreen(),
         '/setup/connectWifi': (context) => const SetupConnectWifiScreen(),
+        '/device/settings': (context) => const DeviceSettingsScreen(),
       },
       home: const HomePg(),
     );

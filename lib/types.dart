@@ -57,3 +57,14 @@ class DetailArguments {
   final String deviceName;
   DetailArguments(this.deviceId, this.deviceName);
 }
+
+class DeviceSettingsArguments {
+  final String deviceId;
+  final String deviceName;
+  final String? deviceType;
+  DeviceSettingsArguments({
+    required this.deviceId,
+    required this.deviceName,
+    this.deviceType,
+  });
+}

@@ -94,7 +94,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
       final snapshot = await query.get();
       final newItems =
-          snapshot.docs.map(ActivityItem.fromDocument).toList(growable: false);
+          snapshot.docs.map(ActivityItem.fromDocument).toList();
 
       if (!mounted) return;
       setState(() {

@@ -10,7 +10,8 @@ import 'package:lumisafe_app/services/local_notifications_service.dart';
 class FirebaseMessagingService {
   FirebaseMessagingService._internal();
 
-  static final FirebaseMessagingService _instance = FirebaseMessagingService._internal();
+  static final FirebaseMessagingService _instance =
+      FirebaseMessagingService._internal();
 
   factory FirebaseMessagingService() => _instance;
 
@@ -19,11 +20,13 @@ class FirebaseMessagingService {
   String? _latestToken;
   String? _lastSyncedUserId;
 
-  Future<void> init({required LocalNotificationsService localNotificationsService}) async {
+  Future<void> init(
+      {required LocalNotificationsService localNotificationsService}) async {
     _localNotificationsService = localNotificationsService;
     _handlePushNotificationToken();
     _requestPermission();
-    _authSubscription ??= FirebaseAuth.instance.authStateChanges().listen((user) {
+    _authSubscription ??=
+        FirebaseAuth.instance.authStateChanges().listen((user) {
       unawaited(_handleUserChanged(user));
     });
     await _handleUserChanged(FirebaseAuth.instance.currentUser);
@@ -44,6 +47,7 @@ class FirebaseMessagingService {
     final token = await FirebaseMessaging.instance.getToken();
     await _registerToken(token);
     FirebaseMessaging.instance.onTokenRefresh.listen((fcmToken) async {
+      print(fcmToken);
       await _registerToken(fcmToken);
     }).onError((error) {
       print('Error getting FCM token: $error');
@@ -67,8 +71,7 @@ class FirebaseMessagingService {
       return;
     }
 
-    if (_lastSyncedUserId != null &&
-        _lastSyncedUserId != currentUserId) {
+    if (_lastSyncedUserId != null && _lastSyncedUserId != currentUserId) {
       await _removeTokenFromUser(_lastSyncedUserId!, token);
       _lastSyncedUserId = null;
     }
@@ -88,6 +91,7 @@ class FirebaseMessagingService {
           'fcmTokens': FieldValue.arrayUnion([token]),
           'fcmTokenPlatform': Platform.operatingSystem,
           'fcmTokenUpdatedAt': FieldValue.serverTimestamp(),
+          'fcmToken': token,
         },
         SetOptions(merge: true),
       );
