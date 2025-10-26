@@ -76,11 +76,11 @@ class _SetupInputWifiScreenState extends State<SetupInputWifiScreen> {
               children: <Widget>[
                 Title(
                   color: Colors.black,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 12),
+                  child: const Padding(
+                    padding: EdgeInsets.only(top: 12),
                     child: Text(
                       'Wi-Fi Information',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 36, letterSpacing: -2.5, height: 1.1),
                     ),
                   ),
@@ -104,15 +104,15 @@ class _SetupInputWifiScreenState extends State<SetupInputWifiScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-                Text("Lumisafe devices required a Wi-Fi connection to push notifications, sync data, and update firmware. Your data is secure and sensor data is 100% local processed. Please provide your Wi-Fi credentials to continue.",
+                const Text("Lumisafe devices required a Wi-Fi connection to push notifications, sync data, and update firmware. Your data is secure and sensor data is 100% local processed. Please provide your Wi-Fi credentials to continue.",
                     style: TextStyle(
                       fontSize: 16,
                     )
                 ),
                 const SizedBox(height: 32),
                 TextField(
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
                     labelText: 'Wi-Fi SSID',
                   ),
                   // disabled is true by default
@@ -126,8 +126,8 @@ class _SetupInputWifiScreenState extends State<SetupInputWifiScreen> {
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
                     labelText: 'Wi-Fi Security',
                   ),
                   items: [
@@ -153,8 +153,8 @@ class _SetupInputWifiScreenState extends State<SetupInputWifiScreen> {
                   ),
                 const SizedBox(height: 16),
                 TextField(
-                  decoration: InputDecoration(
-                    border: const OutlineInputBorder(),
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
                     labelText: 'Wi-Fi Password',
                   ),
                   // disabled is true by default

@@ -1,9 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../types.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
+import 'package:lumisafe_app/models/activity_item.dart';
+
+import '../types.dart';
 
 class DetailScreen extends StatefulWidget {
   const DetailScreen({super.key});
@@ -20,6 +23,13 @@ class _DetailScreenState extends State<DetailScreen> {
   bool isInfoLoaded = false;
   Map<String, dynamic>? deviceInfo;
   String deviceOwner = "";
+  String? _deviceId;
+
+  bool _deviceActivitiesLoading = true;
+  String? _deviceActivitiesError;
+  List<ActivityItem> _deviceActivities = [];
+
+  final DateFormat _activityDateFormat = DateFormat.yMMMd().add_jm();
 
   List<String> locations = [
     'Default',
@@ -32,9 +42,6 @@ class _DetailScreenState extends State<DetailScreen> {
   void initState() {
     super.initState();
 
-    // Add this flag to track mounted state
-    bool isScreenMounted = true;
-
     Future.delayed(Duration.zero, () async {
       if (!mounted) {
         return; // Check if widget is still mounted before proceeding
@@ -43,7 +50,9 @@ class _DetailScreenState extends State<DetailScreen> {
       final args =
           ModalRoute.of(context)!.settings.arguments as DetailArguments;
 
-      final deviceId = args.deviceId.toLowerCase();
+      final rawDeviceId = args.deviceId;
+      _deviceId = rawDeviceId;
+      final deviceId = rawDeviceId.toLowerCase();
       if (!mounted) return;
       setState(() {
         isDeviceStatusLoading = true;
@@ -71,6 +80,8 @@ class _DetailScreenState extends State<DetailScreen> {
           );
           return;
         }
+
+        await _handleDeviceActivityRefresh();
 
         final userDoc = await db.collection('users').doc(user.uid).get();
         if (!mounted) return;
@@ -109,6 +120,12 @@ class _DetailScreenState extends State<DetailScreen> {
             isInfoLoaded = true;
             deviceInfo = deviceData;
           });
+          final canonicalDeviceId =
+              (deviceData['deviceId'] ?? rawDeviceId).toString();
+          if (canonicalDeviceId.isNotEmpty && canonicalDeviceId != _deviceId) {
+            _deviceId = canonicalDeviceId;
+            await _handleDeviceActivityRefresh(showLoader: false);
+          }
         } else {
           // show a dialog
           showDialog(
@@ -150,12 +167,13 @@ class _DetailScreenState extends State<DetailScreen> {
             ],
           ),
         );
-        print('Error fetching device status: $e');
+        debugPrint('Error fetching device status: $e');
       } finally {
-        if (!mounted) return;
-        setState(() {
-          isDeviceStatusLoading = false;
-        });
+        if (mounted) {
+          setState(() {
+            isDeviceStatusLoading = false;
+          });
+        }
       }
     });
   }
@@ -166,16 +184,133 @@ class _DetailScreenState extends State<DetailScreen> {
     super.dispose();
   }
 
+  Future<void> _handleDeviceActivityRefresh({bool showLoader = true}) async {
+    final deviceId = _deviceId;
+    if (deviceId == null || deviceId.isEmpty) {
+      return;
+    }
+    await _loadDeviceActivities(deviceId, showLoader: showLoader);
+  }
+
+  Future<void> _loadDeviceActivities(String deviceId,
+      {bool showLoader = true}) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      if (!mounted) return;
+      setState(() {
+        _deviceActivities = [];
+        _deviceActivitiesLoading = false;
+        _deviceActivitiesError = null;
+      });
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        if (showLoader) {
+          _deviceActivitiesLoading = true;
+        }
+        _deviceActivitiesError = null;
+      });
+    }
+
+    try {
+      final snapshot = await db
+          .collection('users')
+          .doc(user.uid)
+          .collection('activities')
+          .where('tagged', isEqualTo: deviceId)
+          .orderBy('timestamp', descending: true)
+          .limit(10)
+          .get();
+
+      final activities =
+          snapshot.docs.map(ActivityItem.fromDocument).toList(growable: false);
+
+      if (!mounted) return;
+      setState(() {
+        _deviceActivities = activities;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _deviceActivitiesError =
+            'Unable to load notifications for this device. Tap refresh to try again.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _deviceActivitiesLoading = false;
+        });
+      }
+    }
+  }
+
+  Widget _buildDeviceActivityContent(BuildContext context) {
+    if (_deviceActivitiesLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: LinearProgressIndicator(minHeight: 3),
+      );
+    }
+
+    if (_deviceActivitiesError != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            _deviceActivitiesError!,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+          ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: () => _handleDeviceActivityRefresh(),
+            icon: const Icon(Icons.refresh),
+            label: Text(AppLocalizations.of(context)!.refresh),
+          ),
+        ],
+      );
+    }
+
+    if (_deviceActivities.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          'No notifications tagged to this device yet.',
+          style: TextStyle(fontStyle: FontStyle.italic),
+        ),
+      );
+    }
+
+    final entries = _deviceActivities.take(5).toList(growable: false);
+    return Column(
+      children: [
+        for (int i = 0; i < entries.length; i++) ...[
+          _DeviceActivityEntry(
+            activity: entries[i],
+            formattedTime:
+                _activityDateFormat.format(entries[i].timestamp.toLocal()),
+          ),
+          if (i != entries.length - 1)
+            const Divider(
+              height: 24,
+            ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)!.settings.arguments as DetailArguments;
-    final deviceId = args.deviceId.toLowerCase();
     final deviceName = args.deviceName;
     return Scaffold(
       appBar: AppBar(
           // title: Text(deviceName),
           centerTitle: false,
-          actions: <Widget>[
+          actions: const <Widget>[
             // IconButton(
             //   icon: const Icon(Icons.settings),
             //   tooltip: 'Settings',
@@ -314,11 +449,9 @@ class _DetailScreenState extends State<DetailScreen> {
                           const Divider(),
                           Card.outlined(
                             clipBehavior: Clip.hardEdge,
-                            child: InkWell(
-                              onTap: () { HapticFeedback.lightImpact(); },
-                              child: Column(children: <Widget>[
+                            child: Column(
+                              children: <Widget>[
                                 ListTile(
-                                  // minTileHeight: 120,
                                   titleAlignment: ListTileTitleAlignment.top,
                                   title: Text(AppLocalizations.of(context)!.recentActivities,
                                       style: const TextStyle(
@@ -326,11 +459,23 @@ class _DetailScreenState extends State<DetailScreen> {
                                         fontWeight: FontWeight.w600,
                                         letterSpacing: -0.5,
                                       )),
+                                  trailing: IconButton(
+                                    icon: const Icon(Icons.refresh),
+                                    tooltip: AppLocalizations.of(context)!.refresh,
+                                    onPressed: _deviceActivitiesLoading
+                                        ? null
+                                        : () {
+                                            HapticFeedback.lightImpact();
+                                            _handleDeviceActivityRefresh();
+                                          },
+                                  ),
                                 ),
-                                const Card.filled(
-                                    // child: Text("a"),
-                                    )
-                              ]),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 12),
+                                  child: _buildDeviceActivityContent(context),
+                                ),
+                              ],
                             ),
                           ),
                         ],
@@ -359,4 +504,102 @@ class _DetailScreenState extends State<DetailScreen> {
       ),
     );
   }
+}
+
+class _DeviceActivityEntry extends StatelessWidget {
+  const _DeviceActivityEntry({
+    required this.activity,
+    required this.formattedTime,
+  });
+
+  final ActivityItem activity;
+  final String formattedTime;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final accentColor =
+        _deviceActivityPriorityColor(activity.priority, colorScheme);
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: accentColor.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            _deviceActivityIcon(activity.type),
+            color: accentColor,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                activity.title,
+                style: textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              if (activity.body.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  activity.body,
+                  style: textTheme.bodyMedium?.copyWith(height: 1.3),
+                ),
+              ],
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Icon(
+                    Icons.access_time,
+                    size: 14,
+                    color: colorScheme.outline,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    formattedTime,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: colorScheme.outline,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+IconData _deviceActivityIcon(String type) {
+  switch (type.toLowerCase()) {
+    case 'alert':
+      return Icons.warning_amber_rounded;
+    case 'info':
+      return Icons.info_outline;
+    case 'system':
+      return Icons.settings_outlined;
+    default:
+      return Icons.notifications_outlined;
+  }
+}
+
+Color _deviceActivityPriorityColor(int priority, ColorScheme scheme) {
+  if (priority >= 3) {
+    return scheme.error;
+  }
+  if (priority == 2) {
+    return scheme.primary;
+  }
+  return scheme.secondary;
 }

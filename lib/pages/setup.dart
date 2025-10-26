@@ -99,7 +99,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-                Text("To set up Lumisafe device with Wi-Fi, please connect to the device's Wi-Fi network in Settings, then return to this page to continue.",
+                const Text("To set up Lumisafe device with Wi-Fi, please connect to the device's Wi-Fi network in Settings, then return to this page to continue.",
                   style: TextStyle(
                     fontSize: 16,
                   )

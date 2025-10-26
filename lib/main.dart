@@ -1,4 +1,3 @@
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_ui_localizations/firebase_ui_localizations.dart';
 import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +8,8 @@ import 'package:lumisafe_app/pages/details.dart';
 import 'package:lumisafe_app/pages/setup.dart';
 import 'package:lumisafe_app/pages/setup/inputWifi.dart';
 import 'package:lumisafe_app/pages/setup/connectWifi.dart';
+import 'package:lumisafe_app/services/local_notifications_service.dart';
+import 'package:lumisafe_app/services/firebase_messaging_service.dart';
 
 // Pages
 import 'pages/dashboard.dart';
@@ -37,21 +38,52 @@ void main() async {
     GoogleProvider(clientId: dotenv.env['GOOGLE_PROVIDER_CLIENT_ID']!),
   ]);
 
-  final notificationSettings =
-      await FirebaseMessaging.instance.requestPermission(provisional: true);
-  final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
-  if (apnsToken != null) {}
-  FirebaseMessaging.instance.onTokenRefresh.listen((fcmToken) {
-    // TODO: If necessary send token to application server.
-    print('FCM Token: $fcmToken');
-    // Note: This callback is fired at each app startup and whenever a new
-    // token is generated.
-  }).onError((err) {
-    // Error getting token.
-  });
+  // await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+  //   alert: true, // Required to display a heads up notification
+  //   badge: true,
+  //   sound: true,
+  // );
+
+  // final notificationSettings =
+  //     await FirebaseMessaging.instance.requestPermission(provisional: true);
+  // await FirebaseMessaging.instance.setAutoInitEnabled(true);
+  // final apnsToken = await FirebaseMessaging.instance.getAPNSToken();
+  // if (apnsToken != null) {}
+  //
+  // if (apnsToken == null) {
+  //   print('🛑 FAILED TO GET APNs TOKEN. Check your Xcode capabilities and provisioning profile.');
+  // } else {
+  //   print('✅ Got APNs Token: $apnsToken');
+  // }
+  //
+  //
+  // FirebaseMessaging.instance.onTokenRefresh.listen((fcmToken) {
+  //   // TODO: If necessary send token to application server.
+  //   print('FCM Token: $fcmToken');
+  //   // Note: This callback is fired at each app startup and whenever a new
+  //   // token is generated.
+  // }).onError((err) {
+  //   // Error getting token.
+  //   print('Error getting FCM token: $err');
+  // });
+  // final token = await FirebaseMessaging.instance.getToken();
+  // print('Initial FCM Token: $token');
+  //
+  //
+  // FirebaseMessaging.onBackgroundMessage(handlerNotification);
+  // FirebaseMessaging.onMessage.listen(handlerNotification);
+
+
+  final localNotificationsService = LocalNotificationsService();
+  await localNotificationsService.init();
+
+  final firebaseMessagingService = FirebaseMessagingService();
+  await firebaseMessagingService.init(localNotificationsService: localNotificationsService);
+
 
   runApp(const MyApp());
 }
+
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
@@ -118,7 +150,7 @@ class _MyAppState extends State<MyApp> {
       routes: {
         '/home': (context) => const HomePg(),
         '/devices': (context) => const DeviceScreen(),
-        // '/activities': (context) => const ActivityScreen(),
+        '/activities': (context) => const ActivityScreen(),
         '/account': (context) => const AccountScreen(),
         '/dashboard': (context) => const DashboardScreen(),
         '/pairing': (context) => const PairingScreen(),
@@ -170,11 +202,11 @@ class _HomePgState extends State<HomePg> {
             label: AppLocalizations.of(context)!.devices,
           ),
           // TODO: Activities
-          // NavigationDestination(
-          //   selectedIcon: const Icon(Icons.notifications),
-          //   icon: const Icon(Icons.notifications_outlined),
-          //   label: AppLocalizations.of(context)!.activities,
-          // ),
+          NavigationDestination(
+            selectedIcon: const Icon(Icons.notifications),
+            icon: const Icon(Icons.notifications_outlined),
+            label: AppLocalizations.of(context)!.activities,
+          ),
           NavigationDestination(
             selectedIcon: const Icon(Icons.account_circle),
             icon: const Icon(Icons.account_circle_outlined),
@@ -199,7 +231,7 @@ class _HomePgState extends State<HomePg> {
               children: const <Widget>[
                 DashboardScreen(),
                 LumiSigninScreen(),
-                // LumiSigninScreen(),
+                LumiSigninScreen(),
                 LumiSigninScreen(),
               ],
             );
@@ -214,7 +246,7 @@ class _HomePgState extends State<HomePg> {
             children: const <Widget>[
               DashboardScreen(),
               DeviceScreen(),
-              // ActivityScreen(),
+              ActivityScreen(),
               AccountScreen(),
             ],
           );

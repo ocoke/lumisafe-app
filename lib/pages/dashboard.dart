@@ -72,7 +72,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       fontWeight: FontWeight.w500,
                                     )),
                                 subtitle: Padding(
-                                    padding: EdgeInsets.only(top: 4),
+                                    padding: const EdgeInsets.only(top: 4),
                                     child: Text(
                                         AppLocalizations.of(context)!.signinToView,
                                         style: const TextStyle(

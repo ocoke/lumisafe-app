@@ -6,9 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:lumisafe_app/types.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:wifi_iot/wifi_iot.dart';
-import 'package:wifi_scan/wifi_scan.dart';
 
 class SetupConnectWifiScreen extends StatefulWidget {
   const SetupConnectWifiScreen({super.key});

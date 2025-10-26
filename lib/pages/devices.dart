@@ -9,9 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../types.dart';
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lumisafe_app/components/DeviceList.dart';
-import 'package:flutter/services.dart';
 
 class DeviceScreen extends StatefulWidget {
   const DeviceScreen({super.key});

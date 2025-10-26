@@ -24,6 +24,7 @@ class _DeviceListState extends State<DeviceList> {
   final SharedPreferencesAsync asyncPrefs = SharedPreferencesAsync();
 
   bool isLoading = true;
+  bool isRefreshing = false;
   List<Map<String, dynamic>> deviceList = [];
   Map<String, List<Map<String, dynamic>>> devicesByLocation = {};
 
@@ -33,20 +34,34 @@ class _DeviceListState extends State<DeviceList> {
     fetchDevices();
   }
 
-  Future<void> fetchDevices() async {
+  Future<void> fetchDevices({bool fromRefresh = false}) async {
     final FirebaseAuth auth = FirebaseAuth.instance;
     final user = auth.currentUser;
 
+    if (fromRefresh && isRefreshing) {
+      return;
+    }
+
     if (user == null) {
+      if (!mounted) return;
       setState(() {
         isLoading = false;
+        isRefreshing = false;
       });
       return;
     }
 
+    if (fromRefresh) {
+      if (!mounted) return;
+      setState(() {
+        isRefreshing = true;
+      });
+    }
+
     final uid = user.uid;
-    final String? deviceListLocal =
-        await asyncPrefs.getString('deviceListCache-$uid');
+    final String? deviceListLocal = fromRefresh
+        ? null
+        : await asyncPrefs.getString('deviceListCache-$uid');
     List<String> deviceIds = [];
 
     try {
@@ -81,8 +96,9 @@ class _DeviceListState extends State<DeviceList> {
       List<Map<String, dynamic>> devices = [];
 
       for (var deviceId in deviceIds) {
-        final String? deviceRefLocal =
-            await asyncPrefs.getString('deviceRefCache-$deviceId');
+        final String? deviceRefLocal = fromRefresh
+            ? null
+            : await asyncPrefs.getString('deviceRefCache-$deviceId');
         Map<String, dynamic> deviceData;
 
         if (deviceRefLocal == null) {
@@ -137,36 +153,98 @@ class _DeviceListState extends State<DeviceList> {
         setState(() {
           devicesByLocation = grouped;
           deviceList = devices;
-          isLoading = false;
+          if (!fromRefresh) {
+            isLoading = false;
+          }
         });
       } else {
         setState(() {
           deviceList = devices;
-          isLoading = false;
+          if (!fromRefresh) {
+            isLoading = false;
+          }
         });
       }
     } catch (e) {
       print('Error fetching devices: $e');
       setState(() {
-        isLoading = false;
+        if (!fromRefresh) {
+          isLoading = false;
+        }
       });
+    } finally {
+      if (fromRefresh && mounted) {
+        setState(() {
+          isRefreshing = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(
-          child: Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: LinearProgressIndicator()));
+      if (widget.viewType == DeviceListViewType.list) {
+        return const Expanded(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: 4),
+                  LinearProgressIndicator(minHeight: 4),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+      return const SizedBox(
+        width: double.infinity,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(height: 4),
+            LinearProgressIndicator(minHeight: 4),
+          ],
+        ),
+      );
     }
 
     if (deviceList.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.only(top: 24),
-          child: Text(AppLocalizations.of(context)!.noDevicesFound, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+      if (widget.viewType == DeviceListViewType.grid) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 24),
+            child: Text(AppLocalizations.of(context)!.noDevicesFound,
+                style: const TextStyle(
+                    fontSize: 18, fontWeight: FontWeight.w500)),
+          ),
+        );
+      }
+
+      return Expanded(
+        child: RefreshIndicator(
+          onRefresh: () => fetchDevices(fromRefresh: true),
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: Center(
+                  child: Text(
+                    AppLocalizations.of(context)!.noDevicesFound,
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w500),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -239,31 +317,35 @@ class _DeviceListState extends State<DeviceList> {
 
   Widget _buildListView() {
     return Expanded(
-      child: ListView.builder(
-        itemCount: deviceList.length,
-        itemBuilder: (context, index) {
-          final device = deviceList[index];
-          return Card(
-            elevation: 0,
-            clipBehavior: Clip.hardEdge,
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.mediumImpact();
-                Navigator.pushNamed(
-                  context,
-                  '/details',
-                  arguments:
-                      DetailArguments(device['deviceId'], device['name']),
-                );
-              },
-              child: ListTile(
-                title: Text(device['name'] ?? AppLocalizations.of(context)!.unnamedDevice, style: const TextStyle(fontWeight: FontWeight.w500)),
-                subtitle: Text(device['location'] ?? AppLocalizations.of(context)!.unknownLocation),
-                trailing: const Icon(Icons.more_vert),
+      child: RefreshIndicator(
+        onRefresh: () => fetchDevices(fromRefresh: true),
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: deviceList.length,
+          itemBuilder: (context, index) {
+            final device = deviceList[index];
+            return Card(
+              elevation: 0,
+              clipBehavior: Clip.hardEdge,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.mediumImpact();
+                  Navigator.pushNamed(
+                    context,
+                    '/details',
+                    arguments:
+                        DetailArguments(device['deviceId'], device['name']),
+                  );
+                },
+                child: ListTile(
+                  title: Text(device['name'] ?? AppLocalizations.of(context)!.unnamedDevice, style: const TextStyle(fontWeight: FontWeight.w500)),
+                  subtitle: Text(device['location'] ?? AppLocalizations.of(context)!.unknownLocation),
+                  trailing: const Icon(Icons.more_vert),
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
