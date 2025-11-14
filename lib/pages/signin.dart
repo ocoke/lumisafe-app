@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lumisafe_app/l10n/app_localizations.dart';
 
 class LumiSigninScreen extends StatefulWidget {
   const LumiSigninScreen({super.key});
@@ -40,7 +40,6 @@ Future<UserCredential> signInWithApple() async {
     return await FirebaseAuth.instance.signInWithProvider(appleProvider);
   }
 }
-
 
 class _LumiSigninScreenState extends State<LumiSigninScreen> {
   @override
@@ -193,8 +192,7 @@ class _LumiSigninScreenState extends State<LumiSigninScreen> {
           Navigator.pop(context);
           return AlertDialog(
             title: Text(AppLocalizations.of(context)!.alreadySignedIn),
-            content: Text(
-                AppLocalizations.of(context)!.alreadySignedInDesc),
+            content: Text(AppLocalizations.of(context)!.alreadySignedInDesc),
             actions: <Widget>[
               TextButton(
                 onPressed: () {

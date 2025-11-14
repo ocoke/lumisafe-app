@@ -25,7 +25,7 @@ import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:io' show Platform;
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lumisafe_app/l10n/app_localizations.dart';
 
 import 'package:flutter/services.dart';
 
@@ -74,17 +74,15 @@ void main() async {
   // FirebaseMessaging.onBackgroundMessage(handlerNotification);
   // FirebaseMessaging.onMessage.listen(handlerNotification);
 
-
   final localNotificationsService = LocalNotificationsService();
   await localNotificationsService.init();
 
   final firebaseMessagingService = FirebaseMessagingService();
-  await firebaseMessagingService.init(localNotificationsService: localNotificationsService);
-
+  await firebaseMessagingService.init(
+      localNotificationsService: localNotificationsService);
 
   runApp(const MyApp());
 }
-
 
 class MyApp extends StatefulWidget {
   const MyApp({super.key});

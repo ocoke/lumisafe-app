@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lumisafe_app/l10n/app_localizations.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -1166,9 +1166,12 @@ class _AddDeviceSelectSheet extends State<AddDeviceSelectSheet> {
                         child: Padding(
                           padding: const EdgeInsets.only(bottom: 3),
                           child: ListTile(
-                            title: Text(AppLocalizations.of(context)!.ethernet, style: const TextStyle(
-                              fontWeight: FontWeight.w500,
-                            ),),
+                            title: Text(
+                              AppLocalizations.of(context)!.ethernet,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
                             subtitle: Text(
                               AppLocalizations.of(context)!
                                   .deviceWillUseEthernet,
@@ -1209,8 +1212,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(top: 32),
                     child: Transform(
-                      transform: Matrix4.identity()..scale(1.0, 0.94), // Scale Y-axis to 0.94
-                      alignment: Alignment.center, // Ensures scaling happens from the center
+                      transform: Matrix4.identity()
+                        ..scale(1.0, 0.94), // Scale Y-axis to 0.94
+                      alignment: Alignment
+                          .center, // Ensures scaling happens from the center
                       child: Text(
                         AppLocalizations.of(context)!.devices,
                         style: const TextStyle(

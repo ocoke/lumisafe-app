@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lumisafe_app/l10n/app_localizations.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 import 'package:wifi_scan/wifi_scan.dart';
 
@@ -13,7 +13,6 @@ class SetupScreen extends StatefulWidget {
   @override
   State<SetupScreen> createState() => _SetupScreenState();
 }
-
 
 class _SetupScreenState extends State<SetupScreen> {
   final db = FirebaseFirestore.instance;
@@ -91,7 +90,7 @@ class _SetupScreenState extends State<SetupScreen> {
                           padding: const EdgeInsets.only(top: 8, bottom: 8),
                           child: LinearProgressIndicator(
                             semanticsLabel:
-                            AppLocalizations.of(context)!.pleaseWait,
+                                AppLocalizations.of(context)!.pleaseWait,
                           ));
                     } else {
                       return const SizedBox.shrink();
@@ -99,21 +98,23 @@ class _SetupScreenState extends State<SetupScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-                const Text("To set up Lumisafe device with Wi-Fi, please connect to the device's Wi-Fi network in Settings, then return to this page to continue.",
-                  style: TextStyle(
-                    fontSize: 16,
-                  )
-                ),
+                const Text(
+                    "To set up Lumisafe device with Wi-Fi, please connect to the device's Wi-Fi network in Settings, then return to this page to continue.",
+                    style: TextStyle(
+                      fontSize: 16,
+                    )),
                 const SizedBox(height: 12),
                 Image.asset("assets/images/connect_wifi.png"),
                 const SizedBox(height: 32),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    FilledButton(onPressed: (){
-                      HapticFeedback.lightImpact();
-                      Navigator.pushNamed(context, '/setup/inputWifi');
-                    }, child: Text(AppLocalizations.of(context)!.continueBtn))
+                    FilledButton(
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          Navigator.pushNamed(context, '/setup/inputWifi');
+                        },
+                        child: Text(AppLocalizations.of(context)!.continueBtn))
                   ],
                 )
               ],

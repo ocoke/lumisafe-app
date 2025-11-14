@@ -8,7 +8,7 @@ import 'package:lumisafe_app/components/HomeCard.dart';
 import 'package:lumisafe_app/types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lumisafe_app/components/DeviceList.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lumisafe_app/l10n/app_localizations.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -16,7 +16,6 @@ class DashboardScreen extends StatefulWidget {
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
-
 
 class _DashboardScreenState extends State<DashboardScreen> {
   @override
@@ -42,8 +41,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: Padding(
                           padding: const EdgeInsets.only(top: 32),
                           child: Transform(
-                            transform: Matrix4.identity()..scale(1.0, 0.94), // Scale Y-axis to 0.94
-                            alignment: Alignment.center, // Ensures scaling happens from the center
+                            transform: Matrix4.identity()
+                              ..scale(1.0, 0.94), // Scale Y-axis to 0.94
+                            alignment: Alignment
+                                .center, // Ensures scaling happens from the center
                             child: const Text(
                               'Lumisafe',
                               style: TextStyle(
@@ -66,7 +67,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               ListTile(
-                                title: Text(AppLocalizations.of(context)!.welcomeToLumisafe,
+                                title: Text(
+                                    AppLocalizations.of(context)!
+                                        .welcomeToLumisafe,
                                     style: const TextStyle(
                                       letterSpacing: -0.5,
                                       fontWeight: FontWeight.w500,
@@ -74,7 +77,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 subtitle: Padding(
                                     padding: const EdgeInsets.only(top: 4),
                                     child: Text(
-                                        AppLocalizations.of(context)!.signinToView,
+                                        AppLocalizations.of(context)!
+                                            .signinToView,
                                         style: const TextStyle(
                                           letterSpacing: -0.3,
                                         ))),
@@ -124,7 +128,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         },
                                       );
                                     },
-                                    child: Text(AppLocalizations.of(context)!.signin,
+                                    child: Text(
+                                        AppLocalizations.of(context)!.signin,
                                         style: const TextStyle(
                                           letterSpacing: 0,
                                         )),
@@ -157,8 +162,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         child: Padding(
                           padding: const EdgeInsets.only(top: 32),
                           child: Transform(
-                            transform: Matrix4.identity()..scale(1.0, 0.94), // Scale Y-axis to 0.94
-                            alignment: Alignment.center, // Ensures scaling happens from the center
+                            transform: Matrix4.identity()
+                              ..scale(1.0, 0.94), // Scale Y-axis to 0.94
+                            alignment: Alignment
+                                .center, // Ensures scaling happens from the center
                             child: const Text(
                               'Lumisafe',
                               style: TextStyle(
@@ -171,7 +178,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ),
                         ),
                       ),
-
                       const DeviceList(viewType: DeviceListViewType.grid),
                       const SizedBox(height: 36),
                     ],

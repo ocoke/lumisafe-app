@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:lumisafe_app/pages/signin.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lumisafe_app/l10n/app_localizations.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -162,8 +162,10 @@ class _AccountScreenState extends State<AccountScreen> {
                         child: Padding(
                           padding: const EdgeInsets.only(top: 32, bottom: 16),
                           child: Transform(
-                            transform: Matrix4.identity()..scale(1.0, 0.94), // Scale Y-axis to 0.94
-                            alignment: Alignment.center, // Ensures scaling happens from the center
+                            transform: Matrix4.identity()
+                              ..scale(1.0, 0.94), // Scale Y-axis to 0.94
+                            alignment: Alignment
+                                .center, // Ensures scaling happens from the center
                             child: Text(
                               AppLocalizations.of(context)!.account,
                               style: const TextStyle(

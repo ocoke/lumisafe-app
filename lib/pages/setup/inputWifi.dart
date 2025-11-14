@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lumisafe_app/l10n/app_localizations.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 import 'package:wifi_scan/wifi_scan.dart';
 
@@ -15,7 +15,6 @@ class SetupInputWifiScreen extends StatefulWidget {
   @override
   State<SetupInputWifiScreen> createState() => _SetupInputWifiScreenState();
 }
-
 
 class _SetupInputWifiScreenState extends State<SetupInputWifiScreen> {
   final db = FirebaseFirestore.instance;
@@ -96,7 +95,7 @@ class _SetupInputWifiScreenState extends State<SetupInputWifiScreen> {
                           padding: const EdgeInsets.only(top: 8, bottom: 8),
                           child: LinearProgressIndicator(
                             semanticsLabel:
-                            AppLocalizations.of(context)!.pleaseWait,
+                                AppLocalizations.of(context)!.pleaseWait,
                           ));
                     } else {
                       return const SizedBox.shrink();
@@ -104,11 +103,11 @@ class _SetupInputWifiScreenState extends State<SetupInputWifiScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
-                const Text("Lumisafe devices required a Wi-Fi connection to push notifications, sync data, and update firmware. Your data is secure and sensor data is 100% local processed. Please provide your Wi-Fi credentials to continue.",
+                const Text(
+                    "Lumisafe devices required a Wi-Fi connection to push notifications, sync data, and update firmware. Your data is secure and sensor data is 100% local processed. Please provide your Wi-Fi credentials to continue.",
                     style: TextStyle(
                       fontSize: 16,
-                    )
-                ),
+                    )),
                 const SizedBox(height: 32),
                 TextField(
                   decoration: const InputDecoration(
@@ -131,26 +130,25 @@ class _SetupInputWifiScreenState extends State<SetupInputWifiScreen> {
                     labelText: 'Wi-Fi Security',
                   ),
                   items: [
-                    ...securityList.map((wifiSecurityItem){ {
-                      return DropdownMenuItem<String>(
-                        value: wifiSecurityItem,
-                        child: Text(wifiSecurityItem),
-                      );
-                    }})
+                    ...securityList.map((wifiSecurityItem) {
+                      {
+                        return DropdownMenuItem<String>(
+                          value: wifiSecurityItem,
+                          child: Text(wifiSecurityItem),
+                        );
+                      }
+                    })
                   ],
                   value: WiFiSecurity,
-                  onChanged: (newValue){
+                  onChanged: (newValue) {
                     setState(() {
                       WiFiSecurity = newValue!;
                     });
                   },
-                  style:
-                    Theme.of(context).textTheme.bodyLarge,
-                    dropdownColor:
-                    Theme.of(context).colorScheme.surface,
-                    iconEnabledColor:
-                    Theme.of(context).colorScheme.primary,
-                  ),
+                  style: Theme.of(context).textTheme.bodyLarge,
+                  dropdownColor: Theme.of(context).colorScheme.surface,
+                  iconEnabledColor: Theme.of(context).colorScheme.primary,
+                ),
                 const SizedBox(height: 16),
                 TextField(
                   decoration: const InputDecoration(
@@ -171,10 +169,14 @@ class _SetupInputWifiScreenState extends State<SetupInputWifiScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    FilledButton(onPressed: (){
-                      HapticFeedback.lightImpact();
-                      Navigator.pushNamed(context, '/setup/connectWifi', arguments: SetupWifiArguments(WiFiSSID, WiFiPassword, WiFiSecurity));
-                    }, child: Text(AppLocalizations.of(context)!.continueBtn))
+                    FilledButton(
+                        onPressed: () {
+                          HapticFeedback.lightImpact();
+                          Navigator.pushNamed(context, '/setup/connectWifi',
+                              arguments: SetupWifiArguments(
+                                  WiFiSSID, WiFiPassword, WiFiSecurity));
+                        },
+                        child: Text(AppLocalizations.of(context)!.continueBtn))
                   ],
                 )
               ],

@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lumisafe_app/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:lumisafe_app/models/activity_item.dart';
 
@@ -309,6 +309,104 @@ class _DetailScreenState extends State<DetailScreen> {
     );
   }
 
+  Widget _buildStatusText(BuildContext context) {
+    final lastPing = _extractDate(deviceInfo?['lastPing']);
+    final intervalSeconds = (deviceInfo?['lastPingInterval'] is num)
+        ? (deviceInfo?['lastPingInterval'] as num).toDouble()
+        : null;
+
+    if (lastPing == null || intervalSeconds == null || intervalSeconds <= 0) {
+      return const Text(
+        'Unknown',
+        textAlign: TextAlign.right,
+        style: TextStyle(fontWeight: FontWeight.w600),
+      );
+    }
+
+    final now = DateTime.now();
+    final diff = now.difference(lastPing);
+    final isOnline = _isDeviceOnline(lastPing, intervalSeconds);
+    final relative = _formatRelative(diff);
+    final statusText = isOnline ? 'Online · $relative' : relative;
+
+    return Text(
+      statusText,
+      textAlign: TextAlign.right,
+      style: TextStyle(
+        fontWeight: FontWeight.w600,
+        color: isOnline
+            ? Colors.green.shade600
+            : Theme.of(context).colorScheme.error,
+      ),
+    );
+  }
+
+  String _buildUptimeText() {
+    if (deviceInfo == null) return '—';
+    final lastSysStart = _extractDate(deviceInfo?['lastSysStart']);
+    final lastPing = _extractDate(deviceInfo?['lastPing']);
+    final intervalSeconds = (deviceInfo?['lastPingInterval'] is num)
+        ? (deviceInfo?['lastPingInterval'] as num).toDouble()
+        : null;
+
+    if (lastSysStart == null ||
+        lastPing == null ||
+        intervalSeconds == null ||
+        !_isDeviceOnline(lastPing, intervalSeconds)) {
+      return '—';
+    }
+
+    final diff = DateTime.now().difference(lastSysStart);
+    if (diff.isNegative) return '—';
+    return _formatDuration(diff);
+  }
+
+  bool _isDeviceOnline(DateTime lastPing, double intervalSeconds) {
+    final thresholdSeconds = intervalSeconds > 0 ? intervalSeconds * 1.5 : 120;
+    return DateTime.now().difference(lastPing).inSeconds <= thresholdSeconds;
+  }
+
+  DateTime? _extractDate(dynamic value) {
+    if (value == null) return null;
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    if (value is int) {
+      return DateTime.fromMillisecondsSinceEpoch(value);
+    }
+    if (value is double) {
+      return DateTime.fromMillisecondsSinceEpoch(value.toInt());
+    }
+    return null;
+  }
+
+  String _formatRelative(Duration duration) {
+    final abs = duration.isNegative ? duration * -1 : duration;
+    if (abs.inMinutes < 1) {
+      return 'moments ago';
+    } else if (abs.inMinutes < 60) {
+      return abs.inMinutes == 1 ? '1 min ago' : '${abs.inMinutes} mins ago';
+    } else if (abs.inHours < 24) {
+      return abs.inHours == 1 ? '1 hr ago' : '${abs.inHours} hr ago';
+    }
+    return abs.inDays == 1 ? '1 day ago' : '${abs.inDays} days ago';
+  }
+
+  String _formatDuration(Duration duration) {
+    final days = duration.inDays;
+    final hours = duration.inHours % 24;
+    final minutes = duration.inMinutes % 60;
+
+    final parts = <String>[];
+    if (days > 0) parts.add('${days}d');
+    if (hours > 0) parts.add('${hours}h');
+    if (minutes > 0 && parts.length < 2) parts.add('${minutes}m');
+    if (parts.isEmpty) {
+      return '<1m';
+    }
+    return parts.join(' ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)!.settings.arguments as DetailArguments;
@@ -426,12 +524,7 @@ class _DetailScreenState extends State<DetailScreen> {
                                           )),
                                   title: Align(
                                     alignment: Alignment.centerRight,
-                                    child: Text(
-                                      deviceInfo?['status'] ?? 'N/A',
-                                      style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600),
-                                    ),
+                                    child: _buildStatusText(context),
                                   ),
                                 ),
                               ]),
@@ -455,7 +548,7 @@ class _DetailScreenState extends State<DetailScreen> {
                                   title: Align(
                                     alignment: Alignment.centerRight,
                                     child: Text(
-                                      deviceInfo?['uptime'] ?? 'N/A',
+                                      _buildUptimeText(),
                                       style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w600),

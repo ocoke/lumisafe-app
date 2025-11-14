@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lumisafe_app/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:lumisafe_app/models/activity_item.dart';
 
@@ -93,8 +93,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       }
 
       final snapshot = await query.get();
-      final newItems =
-          snapshot.docs.map(ActivityItem.fromDocument).toList();
+      final newItems = snapshot.docs.map(ActivityItem.fromDocument).toList();
 
       if (!mounted) return;
       setState(() {

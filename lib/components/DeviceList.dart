@@ -6,7 +6,7 @@ import 'package:lumisafe_app/components/HomeCard.dart';
 import 'package:lumisafe_app/types.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:lumisafe_app/l10n/app_localizations.dart';
 
 enum DeviceListViewType { grid, list }
 
@@ -59,9 +59,8 @@ class _DeviceListState extends State<DeviceList> {
     }
 
     final uid = user.uid;
-    final String? deviceListLocal = fromRefresh
-        ? null
-        : await asyncPrefs.getString('deviceListCache-$uid');
+    final String? deviceListLocal =
+        fromRefresh ? null : await asyncPrefs.getString('deviceListCache-$uid');
     List<String> deviceIds = [];
 
     try {
@@ -133,7 +132,7 @@ class _DeviceListState extends State<DeviceList> {
           // Cache the device data
           final encodableData = Map<String, dynamic>.from(deviceData)
             ..updateAll((key, value) =>
-            value is Timestamp ? value.toDate().toIso8601String() : value);
+                value is Timestamp ? value.toDate().toIso8601String() : value);
 
           await asyncPrefs.setString(
               'deviceRefCache-$deviceId', jsonEncode(encodableData));
@@ -221,8 +220,8 @@ class _DeviceListState extends State<DeviceList> {
           child: Padding(
             padding: const EdgeInsets.only(top: 24),
             child: Text(AppLocalizations.of(context)!.noDevicesFound,
-                style: const TextStyle(
-                    fontSize: 18, fontWeight: FontWeight.w500)),
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
           ),
         );
       }
@@ -291,8 +290,11 @@ class _DeviceListState extends State<DeviceList> {
                 final device = devices[index];
                 return HomeCard(
                   icon: Icons.device_hub,
-                  title: device['name'] ?? AppLocalizations.of(context)!.unnamedDevice,
-                  subTitle: device['activated'] == true ? AppLocalizations.of(context)!.active : AppLocalizations.of(context)!.inactive,
+                  title: device['name'] ??
+                      AppLocalizations.of(context)!.unnamedDevice,
+                  subTitle: device['activated'] == true
+                      ? AppLocalizations.of(context)!.active
+                      : AppLocalizations.of(context)!.inactive,
                   onPressed: () {
                     Navigator.pushNamed(
                       context,
@@ -338,8 +340,12 @@ class _DeviceListState extends State<DeviceList> {
                   );
                 },
                 child: ListTile(
-                  title: Text(device['name'] ?? AppLocalizations.of(context)!.unnamedDevice, style: const TextStyle(fontWeight: FontWeight.w500)),
-                  subtitle: Text(device['location'] ?? AppLocalizations.of(context)!.unknownLocation),
+                  title: Text(
+                      device['name'] ??
+                          AppLocalizations.of(context)!.unnamedDevice,
+                      style: const TextStyle(fontWeight: FontWeight.w500)),
+                  subtitle: Text(device['location'] ??
+                      AppLocalizations.of(context)!.unknownLocation),
                   trailing: const Icon(Icons.more_vert),
                 ),
               ),
