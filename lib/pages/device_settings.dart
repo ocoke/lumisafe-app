@@ -242,6 +242,7 @@ class _DeviceSettingsScreenState extends State<DeviceSettingsScreen> {
     required ValueChanged<bool> onChanged,
   }) {
     return Card(
+      elevation: 0,
       child: SwitchListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
         title: Text(
@@ -266,6 +267,7 @@ class _DeviceSettingsScreenState extends State<DeviceSettingsScreen> {
     required ValueChanged<double> onChanged,
   }) {
     return Card(
+      elevation: 0,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
@@ -303,6 +305,7 @@ class _DeviceSettingsScreenState extends State<DeviceSettingsScreen> {
 
   Widget _buildRangeTile() {
     return Card(
+      elevation: 0,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
@@ -352,6 +355,7 @@ class _DeviceSettingsScreenState extends State<DeviceSettingsScreen> {
 
   Widget _buildFallThresholdChoices() {
     return Card(
+      elevation: 0,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
