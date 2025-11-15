@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:lumisafe_app/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:lumisafe_app/models/activity_item.dart';
+import 'package:lumisafe_app/pages/activity_details.dart';
 
 class ActivityScreen extends StatefulWidget {
   const ActivityScreen({super.key});
@@ -95,6 +96,32 @@ class _ActivityScreenState extends State<ActivityScreen> {
       final snapshot = await query.get();
       final newItems = snapshot.docs.map(ActivityItem.fromDocument).toList();
 
+      // for each newItem, fetch the tagged field and add a new field for displayTag
+      // add a place to cache displayTag name (if match)
+      final Map<String, String> _displayTagCache = {};
+      for (var item in newItems) {
+        if (item.tagged.isNotEmpty &&
+            !_displayTagCache.containsKey(item.tagged)) {
+          final taggedDoc =
+              await _db.collection('devices').doc(item.tagged).get();
+          if (taggedDoc.exists) {
+            final data = taggedDoc.data();
+            if (data != null && data.containsKey('name')) {
+              item.displayTag = data['name'] as String;
+              _displayTagCache[item.tagged] = item.displayTag;
+            } else {
+              item.displayTag = 'Unknown Device';
+            }
+          } else {
+            item.displayTag = 'Unknown Device';
+          }
+        } else if (_displayTagCache.containsKey(item.tagged)) {
+          item.displayTag = _displayTagCache[item.tagged]!;
+        } else {
+          item.displayTag = 'Unknown Device';
+        }
+      }
+
       if (!mounted) return;
       setState(() {
         if (reset) {
@@ -141,6 +168,30 @@ class _ActivityScreenState extends State<ActivityScreen> {
     }
   }
 
+  Future<void> _handleActivityTap(ActivityItem activity) async {
+    await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => ActivityDetailsPage(activity: activity),
+      ),
+    );
+    if (!mounted) return;
+    _markActivityAsReadLocally(activity.id);
+  }
+
+  void _markActivityAsReadLocally(String activityId) {
+    final index = _activities.indexWhere((element) => element.id == activityId);
+    if (index == -1) {
+      return;
+    }
+    final existing = _activities[index];
+    if (existing.read) {
+      return;
+    }
+    setState(() {
+      _activities[index] = existing.copyWith(read: true);
+    });
+  }
+
   void _handleScroll() {
     if (!_scrollController.hasClients ||
         _initialLoading ||
@@ -156,12 +207,25 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
   Color _priorityColor(int priority, ColorScheme scheme) {
     if (priority >= 3) {
-      return scheme.error;
+      return Colors.red;
     }
     if (priority == 2) {
-      return scheme.primary;
+      return Colors.orange;
     }
-    return scheme.secondary;
+    return Colors.grey;
+  }
+
+  String _priorityMsg(int priority) {
+    switch (priority) {
+      case 3:
+        return 'High';
+      case 2:
+        return 'Medium';
+      case 1:
+        return 'Low';
+      default:
+        return 'None';
+    }
   }
 
   IconData _iconForType(String type) {
@@ -299,11 +363,13 @@ class _ActivityScreenState extends State<ActivityScreen> {
             activity: activity,
             priorityColor: _priorityColor(
                 activity.priority, Theme.of(context).colorScheme),
+            priorityLabel: _priorityMsg(activity.priority),
             icon: _iconForType(activity.type),
             formattedTime: DateFormat.yMMMd()
                 .add_jm()
                 .format(activity.timestamp.toLocal()),
             typeLabel: _formatType(activity.type),
+            onTap: () => _handleActivityTap(activity),
           );
         },
       ),
@@ -357,6 +423,8 @@ class _ActivityCard extends StatelessWidget {
     required this.icon,
     required this.formattedTime,
     required this.typeLabel,
+    required this.priorityLabel,
+    required this.onTap,
   });
 
   final ActivityItem activity;
@@ -364,6 +432,8 @@ class _ActivityCard extends StatelessWidget {
   final IconData icon;
   final String formattedTime;
   final String typeLabel;
+  final String priorityLabel;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -371,123 +441,129 @@ class _ActivityCard extends StatelessWidget {
     final bool isUnread = !activity.read;
 
     return Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: isUnread
-              ? colorScheme.primary.withOpacity(0.3)
-              : colorScheme.outlineVariant.withOpacity(0.4),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(
+            color: isUnread
+                ? colorScheme.primary.withOpacity(0.3)
+                : colorScheme.outlineVariant.withOpacity(0.4),
+          ),
         ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: priorityColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: priorityColor,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        activity.title,
-                        style:
-                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                Row(
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: priorityColor.withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        icon,
+                        color: priorityColor,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            activity.title,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: -0.2,
                                 ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            formattedTime,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.color
+                                          ?.withOpacity(0.7),
+                                    ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        formattedTime,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.color
-                                  ?.withOpacity(0.7),
-                            ),
+                    ),
+                    if (isUnread)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 4, horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          'NEW',
+                          style: TextStyle(
+                            color: colorScheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-                if (isUnread)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      'NEW',
-                      style: TextStyle(
-                        color: colorScheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
+                const SizedBox(height: 12),
+                Text(
+                  activity.body,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        height: 1.35,
+                        letterSpacing: -0.1,
                       ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (activity.displayTag.isNotEmpty)
+                      Chip(
+                        avatar: const Icon(
+                          Icons.tag,
+                          size: 16,
+                        ),
+                        label: Text(_shortTag(activity.displayTag)),
+                      ),
+                    Chip(
+                      avatar: Icon(
+                        icon,
+                        size: 16,
+                        color: priorityColor,
+                      ),
+                      label: Text(typeLabel),
+                      side: BorderSide(color: priorityColor.withOpacity(0.4)),
+                      backgroundColor: priorityColor.withOpacity(0.08),
                     ),
-                  ),
+                    Chip(
+                      label: Text(priorityLabel),
+                      side: BorderSide(color: priorityColor.withOpacity(0.4)),
+                      backgroundColor: priorityColor.withOpacity(0.15),
+                    ),
+                  ],
+                ),
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              activity.body,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    height: 1.35,
-                    letterSpacing: -0.1,
-                  ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                Chip(
-                  avatar: Icon(
-                    icon,
-                    size: 16,
-                    color: priorityColor,
-                  ),
-                  label: Text(typeLabel),
-                  side: BorderSide(color: priorityColor.withOpacity(0.4)),
-                  backgroundColor: priorityColor.withOpacity(0.08),
-                ),
-                Chip(
-                  label: Text('Priority ${activity.priority}'),
-                  backgroundColor:
-                      colorScheme.surfaceContainerHighest.withOpacity(0.6),
-                ),
-                if (activity.tagged.isNotEmpty)
-                  Chip(
-                    avatar: const Icon(
-                      Icons.tag,
-                      size: 16,
-                    ),
-                    label: Text(_shortTag(activity.tagged)),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
+          ),
+        ));
   }
 
   static String _shortTag(String tag) {
