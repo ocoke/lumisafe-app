@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:lumisafe_app/services/local_notifications_service.dart';
+import 'package:lumisafe_app/services/notification_navigation_service.dart';
 
 class FirebaseMessagingService {
   FirebaseMessagingService._internal();
@@ -141,7 +142,8 @@ class FirebaseMessagingService {
 
   void _onMessageOpenedApp(RemoteMessage message) {
     print('Message clicked!: ${message.messageId}');
-    // Handle navigation or other actions when the user taps on the notification
+    unawaited(NotificationNavigationService.instance
+        .openActivityFromData(message.data));
   }
 
   void dispose() {

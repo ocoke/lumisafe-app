@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:lumisafe_app/services/notification_navigation_service.dart';
 
 class LocalNotificationsService {
 
@@ -39,9 +42,10 @@ class LocalNotificationsService {
     );
 
     await _flutterLocalNotificationsPlugin.initialize(initializationSettings,
-    onDidReceiveNotificationResponse: (notificationResponse) {
-      // Handle notification tapped logic here
+        onDidReceiveNotificationResponse: (notificationResponse) {
       print('Notification tapped: ${notificationResponse.payload}');
+      unawaited(NotificationNavigationService.instance
+          .openActivityFromPayload(notificationResponse.payload));
     });
 
     // Create the Android notification channel

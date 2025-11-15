@@ -10,6 +10,7 @@ import 'package:lumisafe_app/pages/setup/inputWifi.dart';
 import 'package:lumisafe_app/pages/setup/connectWifi.dart';
 import 'package:lumisafe_app/services/local_notifications_service.dart';
 import 'package:lumisafe_app/services/firebase_messaging_service.dart';
+import 'package:lumisafe_app/services/notification_navigation_service.dart';
 
 // Pages
 import 'pages/dashboard.dart';
@@ -122,6 +123,7 @@ class _MyAppState extends State<MyApp> {
     print(AppLocalizations.of(context));
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorKey: rootNavigatorKey,
       theme: _theme_builder(Brightness.light),
       darkTheme: _theme_builder(Brightness.dark),
       // accentColor: Colors.blueAccent,
